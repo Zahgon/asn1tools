@@ -14,7 +14,7 @@ if sys.version_info[0] > 2:
     UTC = timezone.utc
 
     def strptime(data, fmt):
-        return datetime.strptime(data, fmt)
+        pass
 else:
     class timezone(tzinfo):
 
@@ -25,30 +25,12 @@ else:
             return self._utcoffset
 
         def tzname(self, dt):
-            return "-"
+            pass
 
         def dst(self, dt):
-            return timedelta(0)
+            pass
 
     UTC = timezone(timedelta(hours=0, minutes=0))
 
     def strptime(data, fmt):
-        if fmt.endswith('%z'):
-            date = datetime.strptime(data[:-5], fmt[:-2])
-
-            try:
-                sign = {'-': -1, '+': 1}[data[-5]]
-                hours = sign * int(data[-4:-2])
-                minutes = sign * int(data[-2:])
-            except KeyError:
-                raise ValueError(
-                    "time data '{}' does not match format '{}'.".format(
-                        data,
-                        fmt))
-
-            date = date.replace(tzinfo=timezone(timedelta(hours=hours,
-                                                          minutes=minutes)))
-        else:
-            date = datetime.strptime(data, fmt)
-
-        return date
+        pass

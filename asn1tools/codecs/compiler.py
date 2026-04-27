@@ -92,11 +92,11 @@ class CompiledType(object):
 
     @property
     def type(self):
-        return self._type
+        pass
 
     @property
     def name(self):
-        return self._type.name
+        pass
 
     def check_types(self, data):
         return self.type_checker.encode(data)
@@ -114,7 +114,7 @@ class CompiledType(object):
         raise NotImplementedError('This codec does not support decode_with_length().')
 
     def __repr__(self):
-        return repr(self._type)
+        pass
 
 
 class Recursive(object):
@@ -122,26 +122,16 @@ class Recursive(object):
     Mixin used to identify Recursive types
     """
     def __repr__(self):
-        return '{}({})'.format(type(self).__name__,
-                               self.type_name)
+        pass
 
 
 class OpenType(object):
 
     def __init__(self, name, table):
-        self._name = name
-        self._object_set_name = table[0]
-        self._table = []
-
-        for item in table[1]:
-            offset = item.count('.')
-            offset *= -1
-            self._table.append((offset, item.lstrip('.')))
+        pass
 
     def __repr__(self):
-        return 'OpenType({}, {}, {})'.format(self._name,
-                                             self._object_set_name,
-                                             self._table)
+        pass
 
 
 class OpenTypeSequence(object):
@@ -151,7 +141,7 @@ class OpenTypeSequence(object):
         self._members = members
 
     def __repr__(self):
-        return 'OpenTypeSequence({}, {})'.format(self._name, self._members)
+        pass
 
 
 class OpenTypeSequenceOf(object):
@@ -161,8 +151,7 @@ class OpenTypeSequenceOf(object):
         self._element_type = element_type
 
     def __repr__(self):
-        return 'OpenTypeSequenceOf({}, {})'.format(self._name,
-                                                   self._element_type)
+        pass
 
 
 class CompiledOpenTypes(CompiledType):
@@ -173,7 +162,7 @@ class CompiledOpenTypes(CompiledType):
 
     @property
     def type(self):
-        return self._type.type
+        pass
 
     def encode(self, data, **kwargs):
         # print()
@@ -183,7 +172,7 @@ class CompiledOpenTypes(CompiledType):
         return self._type.encode(data, **kwargs)
 
     def decode(self, data):
-        return self._type.decode(data)
+        pass
 
 
 class Compiler(object):
@@ -204,7 +193,7 @@ class Compiler(object):
 
     @property
     def types_backtrace(self):
-        return self._types_backtrace
+        pass
 
     def process(self):
         self.pre_process()
@@ -1177,20 +1166,11 @@ class Compiler(object):
 
 
 def enum_values_as_dict(values):
-    return {
-        value[1]: value[0]
-        for value in values
-        if value != EXTENSION_MARKER
-    }
+    pass
 
 
 def enum_values_split(values):
-    if EXTENSION_MARKER in values:
-        index = values.index(EXTENSION_MARKER)
-
-        return values[:index], values[index + 1:]
-    else:
-        return values, None
+    pass
 
 
 def pre_process(specification):

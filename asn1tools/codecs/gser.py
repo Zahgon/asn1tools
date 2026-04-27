@@ -68,10 +68,7 @@ class MembersType(Type):
         return separator.join(['{' + encoded_members, '}'])
 
     def __repr__(self):
-        return '{}({}, [{}])'.format(
-            self.__class__.__name__,
-            self.name,
-            ', '.join([repr(member) for member in self.members]))
+        pass
 
 
 class ArrayType(Type):
@@ -97,9 +94,7 @@ class ArrayType(Type):
         return separator.join(['{' + encoded_elements, '}'])
 
     def __repr__(self):
-        return '{}({}, {})'.format(self.__class__.__name__,
-                                   self.name,
-                                   self.element_type)
+        pass
 
 
 class Boolean(Type):
@@ -182,14 +177,7 @@ class ObjectIdentifier(Type):
 class Enumerated(Type):
 
     def __init__(self, name, values, numeric):
-        super(Enumerated, self).__init__(name, 'ENUMERATED')
-
-        if numeric:
-            self.data_to_value = enum_values_as_dict(values)
-        else:
-            self.data_to_value = {
-                v: v for v in enum_values_as_dict(values).values()
-            }
+        pass
 
     def encode(self, data, _separator, _indent):
         return self.data_to_value[data]
@@ -251,9 +239,7 @@ class Choice(Type):
         return u'{} : {}'.format(data[0], encoded)
 
     def __repr__(self):
-        return 'Choice({}, [{}])'.format(
-            self.name,
-            ', '.join([repr(member) for member in self.members]))
+        pass
 
 
 class UTF8String(Type):

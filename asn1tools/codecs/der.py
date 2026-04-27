@@ -59,8 +59,7 @@ class StringType(StandardEncodeMixin, Type):
         return data.encode(self.ENCODING)
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-        return data[offset:end_offset].decode(self.ENCODING), end_offset
+        pass
 
 
 class ArrayType(StandardEncodeMixin, Type):
@@ -85,19 +84,10 @@ class ArrayType(StandardEncodeMixin, Type):
         return encoded_elements
 
     def decode_content(self, data, offset, length):
-        decoded = []
-        start_offset = offset
-
-        while (offset - start_offset) < length:
-            decoded_element, offset = self.element_type.decode(data, offset)
-            decoded.append(decoded_element)
-
-        return decoded, offset
+        pass
 
     def __repr__(self):
-        return '{}({}, {})'.format(self.__class__.__name__,
-                                   self.name,
-                                   self.element_type)
+        pass
 
 
 class Integer(StandardEncodeMixin, Type):
@@ -111,9 +101,7 @@ class Integer(StandardEncodeMixin, Type):
         return encode_signed_integer(data)
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-
-        return int.from_bytes(data[offset:end_offset], byteorder='big', signed=True), end_offset
+        pass
 
 
 class BitString(Type):
@@ -155,11 +143,7 @@ class BitString(Type):
         encoded.extend(data)
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-        number_of_bits = 8 * (length - 1) - data[offset]
-        offset += 1
-
-        return (bytes(data[offset:end_offset]), number_of_bits), end_offset
+        pass
 
 
 class OctetString(StandardEncodeMixin, Type):
@@ -173,9 +157,7 @@ class OctetString(StandardEncodeMixin, Type):
         return data
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-
-        return bytes(data[offset:end_offset]), end_offset
+        pass
 
 
 class SequenceOf(ArrayType):
@@ -267,10 +249,7 @@ class UTCTime(StandardEncodeMixin, Type):
         return restricted_utc_time_from_datetime(data).encode('ascii')
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-        decoded = data[offset:end_offset].decode('ascii')
-
-        return restricted_utc_time_to_datetime(decoded), end_offset
+        pass
 
 
 class GeneralizedTime(StandardEncodeMixin, Type):
@@ -284,10 +263,7 @@ class GeneralizedTime(StandardEncodeMixin, Type):
         return restricted_generalized_time_from_datetime(data).encode('ascii')
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-        decoded = data[offset:end_offset].decode('ascii')
-
-        return restricted_generalized_time_to_datetime(decoded), end_offset
+        pass
 
 
 class Compiler(ber.Compiler):

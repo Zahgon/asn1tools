@@ -55,16 +55,13 @@ class Type(BaseType):
 
     def decode_of(self, element):
         # Used by ArrayType
-        return self.decode(element)
+        pass
 
 
 class StringType(Type):
 
     def __init__(self, name, type_name=None):
-        if type_name is None:
-            type_name = self.__class__.__name__
-
-        super(StringType, self).__init__(name, type_name)
+        pass
 
     def encode(self, data):
         element = ElementTree.Element(self.name)
@@ -75,17 +72,10 @@ class StringType(Type):
         return element
 
     def decode(self, element):
-        if element.text is None:
-            return u''
-        else:
-            if sys.version_info[0] > 2:
-                return element.text
-            else:
-                return unicode(element.text)
+        pass
 
     def __repr__(self):
-        return '{}({})'.format(self.__class__.__name__,
-                               self.name)
+        pass
 
 
 class MembersType(Type):
@@ -122,32 +112,10 @@ class MembersType(Type):
         return element
 
     def decode(self, element):
-        values = {}
-
-        for member in self.members:
-            name = member.name
-            member_element = element.find(name)
-
-            if member_element is not None:
-                try:
-                    value = member.decode(member_element)
-                except ErrorWithLocation as e:
-                    # Add member location
-                    e.add_location(member)
-                    raise e
-                values[name] = value
-            elif member.optional:
-                pass
-            elif member.has_default():
-                values[name] = member.get_default()
-
-        return values
+        pass
 
     def __repr__(self):
-        return '{}({}, [{}])'.format(
-            self.__class__.__name__,
-            self.name,
-            ', '.join([repr(member) for member in self.members]))
+        pass
 
 
 class ArrayType(Type):
@@ -165,18 +133,10 @@ class ArrayType(Type):
         return element
 
     def decode(self, element):
-        values = []
-
-        for member_element in list(element):
-            value = self.element_type.decode_of(member_element)
-            values.append(value)
-
-        return values
+        pass
 
     def __repr__(self):
-        return '{}({}, {})'.format(self.__class__.__name__,
-                                   self.name,
-                                   self.element_type)
+        pass
 
 
 class Boolean(Type):
@@ -191,13 +151,13 @@ class Boolean(Type):
         return element
 
     def decode(self, element):
-        return element.find('true') is not None
+        pass
 
     def encode_of(self, data):
         return ElementTree.Element('true' if data else 'false')
 
     def decode_of(self, element):
-        return element.tag == 'true'
+        pass
 
 
 class Integer(Type):
@@ -212,7 +172,7 @@ class Integer(Type):
         return element
 
     def decode(self, element):
-        return int(element.text)
+        pass
 
 
 class Real(Type):
@@ -234,7 +194,7 @@ class Real(Type):
         return element
 
     def decode(self, element):
-        return float(element.text)
+        pass
 
 
 class Null(Type):
@@ -246,7 +206,7 @@ class Null(Type):
         return ElementTree.Element(self.name)
 
     def decode(self, element):
-        return None
+        pass
 
 
 class BitString(Type):
@@ -265,23 +225,7 @@ class BitString(Type):
         return element
 
     def decode(self, element):
-        encoded = element.text
-
-        if encoded is None:
-            number_of_bits = 0
-            decoded = b''
-        else:
-            number_of_bits = len(encoded)
-            decoded = int(encoded, 2)
-            decoded |= (0x80 << number_of_bits)
-            rest = (number_of_bits % 8)
-
-            if rest != 0:
-                decoded <<= (8 - rest)
-
-            decoded = binascii.unhexlify(hex(decoded).rstrip('L')[4:])
-
-        return (decoded, number_of_bits)
+        pass
 
 
 class OctetString(Type):
@@ -298,12 +242,7 @@ class OctetString(Type):
         return element
 
     def decode(self, element):
-        if element.text is None:
-            return b''
-        else:
-            if len(element.text) % 2:
-                return binascii.unhexlify(element.text.zfill(len(element.text)+1))
-            return binascii.unhexlify(element.text)
+        pass
 
 
 class ObjectIdentifier(StringType):
@@ -312,27 +251,13 @@ class ObjectIdentifier(StringType):
         super(ObjectIdentifier, self).__init__(name, 'OBJECT IDENTIFIER')
 
     def decode(self, element):
-        if element.text is None:
-            raise DecodeError("Expected an OBJECT IDENTIFIER, but got ''.")
-
-        return element.text
+        pass
 
 
 class Enumerated(Type):
 
     def __init__(self, name, values, numeric):
-        super(Enumerated, self).__init__(name, 'ENUMERATED')
-
-        if numeric:
-            self.data_to_value = enum_values_as_dict(values)
-            self.value_to_data = {v: k for k, v in self.data_to_value.items()}
-        else:
-            self.value_to_data = {
-                k: k for k in enum_values_as_dict(values).values()
-            }
-            self.data_to_value = self.value_to_data
-
-        self.has_extension_marker = (EXTENSION_MARKER in values)
+        pass
 
     def format_names(self):
         return format_or(sorted(list(self.value_to_data.values())))
@@ -355,16 +280,7 @@ class Enumerated(Type):
         return element
 
     def decode(self, element):
-        value = element[0].tag
-
-        if value in self.value_to_data:
-            return self.value_to_data[value]
-        elif self.has_extension_marker:
-            return None
-        else:
-            raise DecodeError(
-                "Expected enumeration value {}, but got '{}'.".format(
-                    self.format_values(), value))
+        pass
 
     def encode_of(self, data):
         try:
@@ -378,14 +294,7 @@ class Enumerated(Type):
         return ElementTree.Element(value)
 
     def decode_of(self, element):
-        value = element.tag
-
-        try:
-            return self.value_to_data[value]
-        except KeyError:
-            raise DecodeError(
-                "Expected enumeration value {}, but got '{}'.".format(
-                    self.format_values(), value))
+        pass
 
 
 class Sequence(MembersType):
@@ -448,23 +357,7 @@ class Choice(Type):
         return element
 
     def decode(self, element):
-        member_element = element[0]
-        name = member_element.tag
-
-        if name in self.name_to_member:
-            member = self.name_to_member[name]
-        elif self.has_extension_marker:
-            return (None, None)
-        else:
-            raise DecodeError(
-                "Expected choice {}, but got '{}'.".format(
-                    self.format_names(), name))
-        try:
-            return (name, member.decode(member_element))
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(member)
-            raise e
+        pass
 
     def encode_of(self, data):
         try:
@@ -484,25 +377,10 @@ class Choice(Type):
             raise e
 
     def decode_of(self, element):
-        name = element.tag
-
-        try:
-            member = self.name_to_member[name]
-        except KeyError:
-            raise DecodeError(
-                "Expected choice {}, but got '{}'.".format(
-                    self.format_names(), name))
-        try:
-            return (name, member.decode(element))
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(member)
-            raise e
+        pass
 
     def __repr__(self):
-        return 'Choice({}, [{}])'.format(
-            self.name,
-            ', '.join([repr(member) for member in self.members]))
+        pass
 
 
 class UTF8String(StringType):
@@ -561,7 +439,7 @@ class UTCTime(Type):
         return element
 
     def decode(self, element):
-        return utc_time_to_datetime(element.text)
+        pass
 
 
 class GeneralizedTime(Type):
@@ -576,7 +454,7 @@ class GeneralizedTime(Type):
         return element
 
     def decode(self, element):
-        return generalized_time_to_datetime(element.text)
+        pass
 
 
 class Date(StringType):
@@ -588,7 +466,7 @@ class Date(StringType):
         return element
 
     def decode(self, element):
-        return datetime.date(*time.strptime(element.text, '%Y-%m-%d')[:3])
+        pass
 
 
 class TimeOfDay(StringType):
@@ -600,7 +478,7 @@ class TimeOfDay(StringType):
         return element
 
     def decode(self, element):
-        return datetime.time(*time.strptime(element.text, '%H:%M:%S')[3:6])
+        pass
 
 
 class DateTime(StringType):
@@ -612,8 +490,7 @@ class DateTime(StringType):
         return element
 
     def decode(self, element):
-        return datetime.datetime(*time.strptime(element.text,
-                                                '%Y-%m-%dT%H:%M:%S')[:6])
+        pass
 
 
 class Any(Type):
@@ -646,7 +523,7 @@ class Recursive(compiler.Recursive, Type):
         return encoded
 
     def decode(self, element):
-        return self._inner.decode(element)
+        pass
 
 
 class CompiledType(compiler.CompiledType):
@@ -665,13 +542,7 @@ class CompiledType(compiler.CompiledType):
         return ElementTree.tostring(element)
 
     def decode(self, data):
-        element = ElementTree.fromstring(data.decode('utf-8'))
-        try:
-            return self._type.decode(element)
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(self._type)
-            raise e
+        pass
 
 
 class Compiler(compiler.Compiler):

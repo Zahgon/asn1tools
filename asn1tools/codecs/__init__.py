@@ -25,7 +25,7 @@ class BaseType(object):
         self.default = value
 
     def get_default(self):
-        return self.default
+        pass
 
     def has_default(self):
         return self.default is not None
@@ -40,11 +40,10 @@ class BaseType(object):
         raise NotImplementedError('To be implemented by subclasses.')
 
     def __repr__(self):
-        return '{}({})'.format(self.__class__.__name__,
-                               self.name)
+        pass
 
     def type_label(self):
-        return '{}({})'.format(self.type_name, self.name) if self.name else self.type_name
+        pass
 
 
 class ErrorWithLocation(Exception):
@@ -73,13 +72,10 @@ class ErrorWithLocation(Exception):
 
     @property
     def location_str(self):
-        return '.'.join(loc.name for loc in self.location[::-1] if loc.name)
+        pass
 
     def __str__(self):
-        if self.location:
-            return "{}: {}".format(self.location_str, self.message)
-        else:
-            return self.message
+        pass
 
 
 class EncodeError(ErrorWithLocation, _EncodeError):
@@ -105,20 +101,14 @@ class DecodeError(ErrorWithLocation, _DecodeError):
         self.offset = offset
 
     def __str__(self):
-        if self.location:
-            _str = "{}: {}".format(self.location_str, self.message)
-        else:
-            _str = self.message
-        if self.offset is not None:
-            _str += self.get_offset_message()
-        return _str
+        pass
 
     def get_offset_message(self):
         """
         Get offset details to add to error message
         :return:
         """
-        return ' (At offset: {})'.format(self.offset)
+        pass
 
 
 class ConstraintsError(ErrorWithLocation, _ConstraintsError):
@@ -142,28 +132,11 @@ class OutOfDataError(DecodeError):
         Get offset details to add to error message
         :return:
         """
-        return ' (At bit offset: {})'.format(self.offset)
+        pass
 
 
 def _generalized_time_to_datetime(string):
-    length = len(string)
-
-    if '.' in string:
-        try:
-            return datetime.strptime(string, '%Y%m%d%H%M.%f')
-        except ValueError:
-            return datetime.strptime(string, '%Y%m%d%H%M%S.%f')
-    elif ',' in string:
-        try:
-            return datetime.strptime(string, '%Y%m%d%H%M,%f')
-        except ValueError:
-            return datetime.strptime(string, '%Y%m%d%H%M%S,%f')
-    elif length == 12:
-        return datetime.strptime(string, '%Y%m%d%H%M')
-    elif length == 14:
-        return datetime.strptime(string, '%Y%m%d%H%M%S')
-    else:
-        raise ValueError
+    pass
 
 
 def format_or(items):
@@ -196,26 +169,7 @@ def utc_time_to_datetime(string):
     ``datetime.datetime`` object.
 
     """
-
-    length = len(string)
-
-    try:
-        if string[-1] == 'Z':
-            if length == 11:
-                return datetime.strptime(string[:-1], '%y%m%d%H%M')
-            elif length == 13:
-                return datetime.strptime(string[:-1], '%y%m%d%H%M%S')
-            else:
-                raise ValueError
-        elif length == 15:
-            return compat.strptime(string, '%y%m%d%H%M%z')
-        elif length == 17:
-            return compat.strptime(string, '%y%m%d%H%M%S%z')
-        else:
-            raise ValueError
-    except (ValueError, IndexError):
-        raise Error(
-            "Expected a UTC time string, but got '{}'.".format(string))
+    pass
 
 
 def utc_time_from_datetime(date):
@@ -242,19 +196,7 @@ def restricted_utc_time_to_datetime(string):
     ``datetime.datetime`` object.
 
     """
-
-    try:
-        if string[-1] != 'Z':
-            raise ValueError
-
-        if len(string) != 13:
-            raise ValueError
-
-        return datetime.strptime(string[:-1], '%y%m%d%H%M%S')
-    except (ValueError, IndexError):
-        raise Error(
-            "Expected a restricted UTC time string, but got '{}'.".format(
-                string))
+    pass
 
 
 def restricted_utc_time_from_datetime(date):
@@ -274,31 +216,7 @@ def generalized_time_to_datetime(string):
     ``datetime.datetime`` object.
 
     """
-
-    try:
-        if string[-1] == 'Z':
-            date = _generalized_time_to_datetime(string[:-1])
-
-            return date.replace(tzinfo=compat.timezone(timedelta(hours=0)))
-        elif string[-5] in '-+':
-            if '.' in string:
-                try:
-                    return compat.strptime(string, '%Y%m%d%H%M.%f%z')
-                except ValueError:
-                    return compat.strptime(string, '%Y%m%d%H%M%S.%f%z')
-            elif ',' in string:
-                try:
-                    return compat.strptime(string, '%Y%m%d%H%M,%f%z')
-                except ValueError:
-                    return compat.strptime(string, '%Y%m%d%H%M%S,%f%z')
-            else:
-                return compat.strptime(string, '%Y%m%d%H%M%S%z')
-        else:
-            return _generalized_time_to_datetime(string)
-    except (ValueError, IndexError):
-        raise Error(
-            "Expected a generalized time string, but got '{}'.".format(
-                string))
+    pass
 
 
 def generalized_time_from_datetime(date):
@@ -332,27 +250,7 @@ def restricted_generalized_time_to_datetime(string):
     a ``datetime.datetime`` object.
 
     """
-
-    try:
-        if string[-1] != 'Z':
-            raise ValueError
-
-        if '.' in string:
-            if string[-2] == '0':
-                raise ValueError
-
-            if string[14] != '.':
-                raise ValueError
-
-            return datetime.strptime(string[:-1], '%Y%m%d%H%M%S.%f')
-        elif len(string) != 15:
-            raise ValueError
-
-        return datetime.strptime(string[:-1], '%Y%m%d%H%M%S')
-    except (ValueError, IndexError):
-        raise Error(
-            "Expected a restricted generalized time string, but got '{}'.".format(
-                string))
+    pass
 
 
 def restricted_generalized_time_from_datetime(date):

@@ -84,7 +84,7 @@ class Type(object):
         return self.maximum != 'MAX'
 
     def is_bound(self):
-        return self.has_lower_bound() and self.has_upper_bound()
+        pass
 
     def encode(self, data):
         raise NotImplementedError('To be implemented by subclasses.')
@@ -100,13 +100,7 @@ class String(Type):
                  minimum,
                  maximum,
                  has_extension_marker):
-        super(String, self).__init__(name)
-        self.set_size_range(minimum, maximum, has_extension_marker)
-
-        if permitted_alphabet is None:
-            permitted_alphabet = self.PERMITTED_ALPHABET
-
-        self.permitted_alphabet = permitted_alphabet
+        pass
 
     def encode(self, data):
         length = len(data)
@@ -166,8 +160,7 @@ class Null(Type):
 class BitString(Type):
 
     def __init__(self, name, minimum, maximum, has_extension_marker):
-        super(BitString, self).__init__(name)
-        self.set_size_range(minimum, maximum, has_extension_marker)
+        pass
 
     def encode(self, data):
         number_of_bits = data[1]
@@ -189,8 +182,7 @@ class Enumerated(Type):
 class Bytes(Type):
 
     def __init__(self, name, minimum, maximum, has_extension_marker):
-        super(Bytes, self).__init__(name)
-        self.set_size_range(minimum, maximum, has_extension_marker)
+        pass
 
     def encode(self, data):
         length = len(data)
@@ -225,9 +217,7 @@ class Dict(Type):
 class List(Type):
 
     def __init__(self, name, element_type, minimum, maximum, has_extension_marker):
-        super(List, self).__init__(name)
-        self.element_type = element_type
-        self.set_size_range(minimum, maximum, has_extension_marker)
+        pass
 
     def encode(self, data):
         length = len(data)

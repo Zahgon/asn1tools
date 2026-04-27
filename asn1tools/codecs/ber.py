@@ -87,14 +87,7 @@ def flatten(l):
 
 def is_end_of_data(data, offset, end_offset):
     # Detect end of data
-    if end_offset is not None:
-        if offset >= end_offset:
-            return True, offset
-
-    elif detect_end_of_contents_tag(data, offset):
-        return True, offset + 2
-
-    return False, offset
+    pass
 
 
 def detect_end_of_contents_tag(data, offset):
@@ -104,16 +97,7 @@ def detect_end_of_contents_tag(data, offset):
     :param int offset:
     :return:
     """
-    two_bytes = data[offset:offset + 2]
-    if two_bytes == END_OF_CONTENTS_OCTETS:
-        return True
-    # Detect missing data
-    elif len(two_bytes) != 2:
-        raise OutOfByteDataError(
-            'Ran out of data when trying to find End of Contents tag for indefinite length field',
-            offset=offset)
-    else:
-        return False
+    pass
 
 
 def check_decode_error(asn_type, decoded_value, data, offset):
@@ -121,8 +105,7 @@ def check_decode_error(asn_type, decoded_value, data, offset):
     Checks if decode result corresponds to TAG_MISMATCH, if so, raise DecodeTagError
     :return:
     """
-    if decoded_value == TAG_MISMATCH:
-        raise DecodeTagError(asn_type, data, offset, location=asn_type)
+    pass
 
 
 class MissingMandatoryFieldError(DecodeError):
@@ -164,16 +147,7 @@ class DecodeTagError(DecodeError):
         :param int offset:
         :param str location: Name of ASN1 element error occurred in
         """
-        self.actual_tag = format_bytes(read_tag(data, offset)
-                                       if asn_type.tag_len is None
-                                       else data[offset:offset + asn_type.tag_len])
-        self.asn_type = asn_type
-        tag = asn_type.format_tag()
-        message = "Expected {} with {}, but got '{}'.".format(
-            asn_type.type_label(),
-            'tags {}'.format(tag) if isinstance(tag, list) else "tag '{}'".format(tag),
-            self.actual_tag)
-        super(DecodeTagError, self).__init__(message, offset=offset, location=location)
+        pass
 
 
 class NoEndOfContentsTagError(DecodeError):
@@ -207,47 +181,7 @@ def decode_length(encoded, offset, enforce_definite=True):
     :param bool enforce_definite: Whether to raise error if length is indefinite
     :return:
     """
-    try:
-        length = encoded[offset]
-    except IndexError:
-        raise OutOfByteDataError('Ran out of data when trying to read length',
-                                 offset=offset)
-
-    offset += 1
-
-    if length & 0x80:   # Faster than > 127
-        # Handle indefinite length
-        if length == 128:
-            if enforce_definite:
-                raise DecodeError('Expected definite length, but got indefinite.',
-                                  offset=offset - 1)
-
-            return None, offset
-
-        else:
-            # Handle long length
-            number_of_bytes = (length & 0x7f)
-            encoded_length = encoded[offset:number_of_bytes + offset]
-
-            # Verify all the length bytes exist
-            if len(encoded_length) != number_of_bytes:
-                raise OutOfByteDataError('Expected {} length byte(s) at offset {}, but got {}.'.format(
-                        number_of_bytes, offset, len(encoded_length)),
-                    offset=offset)
-
-            length = int(binascii.hexlify(encoded_length), 16)
-            offset += number_of_bytes
-
-    # Detect missing data
-    data_length = len(encoded)
-    if offset + length > data_length:
-        raise MissingDataError(
-            'Expected at least {} contents byte(s), but got {}.'.format(length, data_length - offset),
-            offset,
-            length
-        )
-
-    return length, offset
+    pass
 
 
 def encode_signed_integer(number):
@@ -274,28 +208,11 @@ def encode_tag(number, flags):
 
 
 def skip_tag(data, offset):
-    try:
-        byte = data[offset]
-        offset += 1
-
-        if byte & 0x1f == 0x1f:
-            while data[offset] & 0x80:
-                offset += 1
-
-            offset += 1
-    except IndexError:
-        raise OutOfByteDataError('Ran out of data when reading tag',
-                                 offset=offset)
-
-    if offset >= len(data):
-        raise OutOfByteDataError('Ran out of data when reading tag',
-                                 offset=offset)
-
-    return offset
+    pass
 
 
 def read_tag(data, offset):
-    return data[offset:skip_tag(data, offset)]
+    pass
 
 
 def skip_tag_length_contents(data, offset):
@@ -305,9 +222,7 @@ def skip_tag_length_contents(data, offset):
     :param offset:
     :return:
     """
-    offset = skip_tag(data, offset)
-
-    return sum(decode_length(data, offset))
+    pass
 
 
 def encode_real(data):
@@ -349,64 +264,19 @@ def encode_real(data):
 
 
 def decode_real_binary(control, data):
-    if control in [0x80, 0xc0]:
-        exponent = data[1]
-
-        if exponent & 0x80:
-            exponent -= 0x100
-
-        offset = 2
-    elif control in [0x81, 0xc1]:
-        exponent = ((data[1] << 8) | data[2])
-
-        if exponent & 0x8000:
-            exponent -= 0x10000
-
-        offset = 3
-    else:
-        raise DecodeError(
-            'Unsupported binary REAL control word 0x{:02x}.'.format(control))
-
-    mantissa = int(binascii.hexlify(data[offset:]), 16)
-    decoded = float(mantissa * 2 ** exponent)
-
-    if control & 0x40:
-        decoded *= -1
-
-    return decoded
+    pass
 
 
 def decode_real_special(control):
-    try:
-        return {
-            0x40: float('inf'),
-            0x41: float('-inf'),
-            0x42: float('nan'),
-            0x43: -0.0
-        }[control]
-    except KeyError:
-        raise DecodeError(
-            'Unsupported special REAL control word 0x{:02x}.'.format(control))
+    pass
 
 
 def decode_real_decimal(data):
-    return float(data[1:].replace(b',', b'.'))
+    pass
 
 
 def decode_real(data):
-    if len(data) == 0:
-        decoded = 0.0
-    else:
-        control = data[0]
-
-        if control & 0x80:
-            decoded = decode_real_binary(control, data)
-        elif control & 0x40:
-            decoded = decode_real_special(control)
-        else:
-            decoded = decode_real_decimal(data)
-
-    return decoded
+    pass
 
 
 def encode_object_identifier(data):
@@ -435,29 +305,11 @@ def encode_object_identifier_subidentifier(subidentifier):
 
 
 def decode_object_identifier(data, offset, end_offset):
-    subidentifier, offset = decode_object_identifier_subidentifier(data,
-                                                                   offset)
-    decoded = [subidentifier // 40, subidentifier % 40]
-
-    while offset < end_offset:
-        subidentifier, offset = decode_object_identifier_subidentifier(data,
-                                                                       offset)
-        decoded.append(subidentifier)
-
-    return '.'.join([str(v) for v in decoded])
+    pass
 
 
 def decode_object_identifier_subidentifier(data, offset):
-    decoded = 0
-
-    while data[offset] & 0x80:
-        decoded += (data[offset] & 0x7f)
-        decoded <<= 7
-        offset += 1
-
-    decoded += data[offset]
-
-    return decoded, offset + 1
+    pass
 
 
 class Type(BaseType):
@@ -472,13 +324,7 @@ class Type(BaseType):
         :param int number: Tag number
         :param flags:
         """
-        super().__init__(name, type_name)
-        if number is None:
-            self.tag = None
-            self.tag_len = None
-        else:
-            self.tag = encode_tag(number, flags)
-            self.tag_len = len(self.tag)
+        pass
 
     def decode(self, data, offset, values=None):
         """
@@ -509,7 +355,7 @@ class Type(BaseType):
         Get formatted hex string representation of this type's tag
         :return:
         """
-        return format_bytes(self.tag) if self.tag is not None else '(Unknown)'
+        pass
 
     def set_size_range(self, minimum, maximum, has_extension_marker):
         pass
@@ -530,25 +376,7 @@ class StandardDecodeMixin(object):
         :param dict values:
         :return: Tuple of (decoded_value, end_offset)
         """
-        start_offset = offset
-        offset += self.tag_len
-
-        # Validate tag
-        tag_data = data[start_offset:offset]
-        if tag_data != self.tag:
-            # Check for missing data
-            if len(tag_data) != self.tag_len:
-                raise OutOfByteDataError('Ran out of data when reading tag',
-                                         offset=start_offset)
-            # return TAG_MISMATCH Instead of raising DecodeTagError for better performance so that MembersType does
-            # not have to catch exception for every missing optional type
-            # CompiledType.decode_with_length() will detect TAG_MISMATCH returned value and raise appropriate exception
-            return TAG_MISMATCH, start_offset
-
-        # Decode length
-        length, offset = decode_length(data, offset, enforce_definite=not self.indefinite_allowed)
-
-        return self.decode_content(data, offset, length)
+        pass
 
     def decode_content(self, data, offset, length):
         """
@@ -592,13 +420,7 @@ class PrimitiveOrConstructedType(Type):
     """
 
     def __init__(self, name, type_name, number, segment, flags=0):
-        super(PrimitiveOrConstructedType, self).__init__(name,
-                                                         type_name,
-                                                         number,
-                                                         flags)
-        self.segment = segment
-        self.constructed_tag = copy(self.tag)
-        self.constructed_tag[0] |= Encoding.CONSTRUCTED
+        pass
 
     def set_tag(self, number, flags):
         self.tag = encode_tag(number, flags)
@@ -611,46 +433,10 @@ class PrimitiveOrConstructedType(Type):
         Custom decode logic to handle primitive or constructed types
         Return decoded value and new offset
         """
-
-        offset = start_offset + self.tag_len
-        tag = data[start_offset:offset]
-
-        # Validate tag
-        if tag == self.tag:
-            is_primitive = True
-        elif tag == self.constructed_tag:
-            is_primitive = False
-        elif len(tag) != self.tag_len:
-            # Detect out of data
-            raise OutOfByteDataError('Ran out of data when reading tag',
-                                     offset=start_offset)
-        else:
-            # Tag mismatch. Return DECODE_FAILED instead of raising DecodeError for performance
-            return TAG_MISMATCH, start_offset
-
-        length, offset = decode_length(data, offset, enforce_definite=False)
-
-        if is_primitive:
-            end_offset = offset + length
-            return self.decode_primitive_contents(data, offset, length), end_offset
-        else:
-            return self.decode_constructed_contents(data, offset, length)
+        pass
 
     def decode_constructed_contents(self, data, offset, length):
-        segments = []
-
-        end_offset = None if length is None else offset + length
-
-        while True:
-            end_of_data, offset = is_end_of_data(data, offset, end_offset)
-            if end_of_data:
-                break
-
-            decoded, offset = self.segment.decode(data, offset)
-            check_decode_error(self.segment, decoded, data, offset)
-            segments.append(decoded)
-
-        return self.decode_constructed_segments(segments), offset
+        pass
 
     def decode_primitive_contents(self, data, offset, length):
         raise NotImplementedError('To be implemented by subclasses.')
@@ -674,10 +460,10 @@ class StringType(StandardEncodeMixin, PrimitiveOrConstructedType):
         return data.encode(self.ENCODING)
 
     def decode_primitive_contents(self, data, offset, length):
-        return data[offset:offset + length].decode(self.ENCODING)
+        pass
 
     def decode_constructed_segments(self, segments):
-        return bytearray().join(segments).decode(self.ENCODING)
+        pass
 
 
 class MembersType(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -748,26 +534,7 @@ class MembersType(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = None if length is None else offset + length
-
-        values = {}
-
-        offset, out_of_data = self.decode_members(self.root_members, data, values, offset, end_offset)
-
-        # Decode additions (even if out of data already, so defaults can be added)
-        if self.additions:
-            offset, out_of_data = self.decode_members(flatten(self.additions), data, values, offset, end_offset,
-                                                      ignore_missing=True)
-
-        if out_of_data:
-            return values, offset
-
-        if end_offset is None:
-            raise NoEndOfContentsTagError('Could not find end-of-contents tag for indefinite length field.',
-                                          offset=offset)
-        else:
-            # Extra data is allowed in cases of versioned additions
-            return values, end_offset
+        pass
 
     def decode_members(self, members, data, values, offset, end_offset, ignore_missing=False):
         """
@@ -781,68 +548,10 @@ class MembersType(StandardEncodeMixin, StandardDecodeMixin, Type):
         :param bool ignore_missing: Whether to not raise DecodeError for missing mandatory fields with no defaults
         :return:
         """
-        # Decode member values from data
-        remaining_members = members
-        # Outer loop to enable decoding members out of order
-        while True:
-            undecoded_members = []
-            decode_success = False  # Whether at least one member was successfully decoded
-
-            out_of_data, offset = is_end_of_data(data, offset, end_offset)
-            # Attempt to decode remaining members. If they are encoded in same order, should decode all in one loop
-            # Otherwise will require multiple iterations of outer loop
-            for member in remaining_members:
-                # Dont attempt decode if already out of data, just add member to list of undecoded
-                if out_of_data:
-                    undecoded_members.append(member)
-                    continue
-
-                # Attempt decode
-                try:
-                    value, offset = member.decode(data, offset, values=values)
-                except ErrorWithLocation as e:
-                    # Add member location
-                    e.add_location(member)
-                    raise e
-
-                if value == TAG_MISMATCH:
-                    undecoded_members.append(member)
-                else:
-                    decode_success = True
-                    values[member.name] = value
-
-                # Detect end of data
-                out_of_data, offset = is_end_of_data(data, offset, end_offset)
-
-            remaining_members = undecoded_members
-            if out_of_data:
-                break
-
-            if not decode_success:
-                # No members are able to decode data, exit loop
-                break
-
-        # Handle remaining members that there is no data for
-        # (will raise error if member is not optional and has no default)
-        for member in remaining_members:
-            if member.optional:
-                continue
-
-            if member.has_default():
-                values[member.name] = member.get_default()
-            elif ignore_missing:
-                break
-            elif out_of_data:
-                raise MissingMandatoryFieldError(member, offset)
-            else:
-                raise DecodeTagError(member, data, offset, location=member)
-        return offset, out_of_data
+        pass
 
     def __repr__(self):
-        return '{}({}, [{}])'.format(
-            self.__class__.__name__,
-            self.name,
-            ', '.join([repr(member) for member in self.root_members]))
+        pass
 
 
 class ArrayType(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -869,29 +578,10 @@ class ArrayType(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        decoded = []
-        start_offset = offset
-        # Loop through data until length exceeded or end-of-contents tag reached.
-        while True:
-            if length is None:
-                # Find end of indefinite sequence.
-                if detect_end_of_contents_tag(data, offset):
-                    offset += 2
-                    break
-            elif (offset - start_offset) >= length:
-                # End of definite length sequence.
-                break
-            decoded_element, offset = self.element_type.decode(data, offset)
-            # Invalid Tag
-            check_decode_error(self.element_type, decoded_element, data, offset)
-            decoded.append(decoded_element)
-
-        return decoded, offset
+        pass
 
     def __repr__(self):
-        return '{}({}, {})'.format(self.__class__.__name__,
-                                   self.name,
-                                   self.element_type)
+        pass
 
 
 class Boolean(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -906,12 +596,7 @@ class Boolean(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        if length != 1:
-            raise DecodeError(
-                'Expected BOOLEAN contents length 1, but '
-                'got {}.'.format(length), offset=offset-1)
-
-        return bool(data[offset]), offset + length
+        pass
 
 
 class Integer(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -925,8 +610,7 @@ class Integer(StandardEncodeMixin, StandardDecodeMixin, Type):
         return encode_signed_integer(data)
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-        return int.from_bytes(data[offset:end_offset], byteorder='big', signed=True), end_offset
+        pass
 
 
 class Real(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -938,10 +622,7 @@ class Real(StandardEncodeMixin, StandardDecodeMixin, Type):
         return encode_real(data)
 
     def decode_content(self, data, offset, length):
-        end_offset = offset + length
-        decoded = decode_real(data[offset:end_offset])
-
-        return decoded, end_offset
+        pass
 
 
 class Null(StandardDecodeMixin, Type):
@@ -957,7 +638,7 @@ class Null(StandardDecodeMixin, Type):
         encoded.append(0)
 
     def decode_content(self, data, offset, length):
-        return None, offset
+        pass
 
 
 class BitString(StandardEncodeMixin, PrimitiveOrConstructedType):
@@ -997,21 +678,10 @@ class BitString(StandardEncodeMixin, PrimitiveOrConstructedType):
         return bytearray([number_of_unused_bits]) + data
 
     def decode_primitive_contents(self, data, offset, length):
-        length -= 1
-        number_of_bits = 8 * length - data[offset]
-        offset += 1
-
-        return (data[offset:offset + length], number_of_bits)
+        pass
 
     def decode_constructed_segments(self, segments):
-        decoded = bytearray()
-        number_of_bits = 0
-
-        for data, length in segments:
-            decoded.extend(data)
-            number_of_bits += length
-
-        return (bytes(decoded), number_of_bits)
+        pass
 
 
 class OctetString(StandardEncodeMixin, PrimitiveOrConstructedType):
@@ -1026,10 +696,10 @@ class OctetString(StandardEncodeMixin, PrimitiveOrConstructedType):
         return data
 
     def decode_primitive_contents(self, data, offset, length):
-        return bytes(data[offset:offset + length])
+        pass
 
     def decode_constructed_segments(self, segments):
-        return bytes().join(segments)
+        pass
 
 
 class ObjectIdentifier(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -1044,26 +714,13 @@ class ObjectIdentifier(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = offset + length
-        decoded = decode_object_identifier(data, offset, end_offset)
-
-        return decoded, end_offset
+        pass
 
 
 class Enumerated(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def __init__(self, name, values, numeric):
-        super(Enumerated, self).__init__(name,
-                                         'ENUMERATED',
-                                         Tag.ENUMERATED)
-        if numeric:
-            self.value_to_data = {k: k for k in enum_values_as_dict(values)}
-            self.data_to_value = self.value_to_data
-        else:
-            self.value_to_data = enum_values_as_dict(values)
-            self.data_to_value = {v: k for k, v in self.value_to_data.items()}
-
-        self.has_extension_marker = (EXTENSION_MARKER in values)
+        pass
 
     def format_names(self):
         return format_or(sorted(list(self.value_to_data.values())))
@@ -1084,18 +741,7 @@ class Enumerated(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = offset + length
-        value = int.from_bytes(data[offset:end_offset], byteorder='big', signed=True)
-
-        if value in self.value_to_data:
-            return self.value_to_data[value], end_offset
-        elif self.has_extension_marker:
-            return None, end_offset
-        else:
-            raise DecodeError(
-                'Expected enumeration value {}, but got {}.'.format(
-                    self.format_values(),
-                    value), offset=offset)
+        pass
 
 
 class Sequence(MembersType):
@@ -1139,24 +785,7 @@ class SetOf(ArrayType):
 class Choice(Type):
 
     def __init__(self, name, root_members, additions):
-        super(Choice, self).__init__(name, 'CHOICE', None)
-        members = root_members
-
-        if additions is not None:
-            for addition in additions:
-                if isinstance(addition, list):
-                    members += addition
-                else:
-                    members.append(addition)
-
-            self.has_extension_marker = True
-        else:
-            self.has_extension_marker = False
-
-        self.members = members
-        self.name_to_member = {member.name: member for member in self.members}
-        self.tag_to_member = {}
-        self.add_tags(self.members)
+        pass
 
     def add_tags(self, members):
         for member in members:
@@ -1192,7 +821,7 @@ class Choice(Type):
         return tags
 
     def format_tag(self):
-        return [format_bytes(tag) for tag in self.tag_to_member]
+        pass
 
     def format_names(self):
         return format_or(sorted([member.name for member in self.members]))
@@ -1213,29 +842,10 @@ class Choice(Type):
             raise e
 
     def decode(self, data, offset, values=None):
-        tag = bytes(read_tag(data, offset))
-
-        if tag in self.tag_to_member:
-            member = self.tag_to_member[tag]
-        elif self.has_extension_marker:
-            offset = skip_tag_length_contents(data, offset)
-
-            return (None, None), offset
-        else:
-            return TAG_MISMATCH, offset
-        try:
-            decoded, offset = member.decode(data, offset)
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(member)
-            raise e
-
-        return (member.name, decoded), offset
+        pass
 
     def __repr__(self):
-        return 'Choice({}, [{}])'.format(
-            self.name,
-            ', '.join([repr(member) for member in self.members]))
+        pass
 
 
 class UTF8String(StringType):
@@ -1315,10 +925,7 @@ class UTCTime(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = offset + length
-        decoded = data[offset:end_offset].decode('ascii')
-
-        return utc_time_to_datetime(decoded), end_offset
+        pass
 
 
 class GeneralizedTime(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -1333,10 +940,7 @@ class GeneralizedTime(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = offset + length
-        decoded = data[offset:end_offset].decode('ascii')
-
-        return generalized_time_to_datetime(decoded), end_offset
+        pass
 
 
 class Date(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -1349,11 +953,7 @@ class Date(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = offset + length
-        decoded = data[offset:end_offset].decode('ascii')
-        decoded = datetime.date(*time.strptime(decoded, '%Y%m%d')[:3])
-
-        return decoded, end_offset
+        pass
 
 
 class TimeOfDay(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -1368,11 +968,7 @@ class TimeOfDay(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = offset + length
-        decoded = data[offset:end_offset].decode('ascii')
-        decoded = datetime.time(*time.strptime(decoded, '%H%M%S')[3:6])
-
-        return decoded, end_offset
+        pass
 
 
 class DateTime(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -1387,11 +983,7 @@ class DateTime(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        end_offset = offset + length
-        decoded = data[offset:end_offset].decode('ascii')
-        decoded = datetime.datetime(*time.strptime(decoded, '%Y%m%d%H%M%S')[:6])
-
-        return decoded, end_offset
+        pass
 
 
 class Any(Type):
@@ -1403,12 +995,7 @@ class Any(Type):
         encoded.extend(data)
 
     def decode(self, data, offset, values=None):
-        start = offset
-        offset = skip_tag(data, offset)
-        length, offset = decode_length(data, offset)
-        end_offset = offset + length
-
-        return data[start:end_offset], end_offset
+        pass
 
 
 class AnyDefinedBy(Type):
@@ -1439,21 +1026,7 @@ class AnyDefinedBy(Type):
         :param dict values: Dictionary of already decoded values in containing type
         :return:
         """
-        if self.choices:
-            try:
-                return self.choices[values[self.type_member]].decode(data,
-                                                                     offset)
-            except KeyError:
-                raise DecodeError('Bad AnyDefinedBy choice {}.'.format(
-                    values[self.type_member]),
-                    offset=offset)
-        else:
-            start = offset
-            offset = skip_tag(data, offset)
-            length, offset = decode_length(data, offset)
-            end_offset = offset + length
-
-            return data[start:end_offset], end_offset
+        pass
 
 
 class ExplicitTag(StandardEncodeMixin, StandardDecodeMixin, Type):
@@ -1468,7 +1041,7 @@ class ExplicitTag(StandardEncodeMixin, StandardDecodeMixin, Type):
         self.inner.set_default(value)
 
     def get_default(self):
-        return self.inner.get_default()
+        pass
 
     def is_default(self, value):
         return self.inner.is_default(value)
@@ -1487,19 +1060,7 @@ class ExplicitTag(StandardEncodeMixin, StandardDecodeMixin, Type):
 
     def decode_content(self, data, offset, length):
 
-        values, end_offset = self.inner.decode(data, offset)
-
-        check_decode_error(self.inner, values, data, offset)
-
-        # Verify End of Contents tag exists for Indefinite field
-        if length is None:
-            if not detect_end_of_contents_tag(data, end_offset):
-                raise NoEndOfContentsTagError('Expected end-of-contents tag.',
-                                              offset=end_offset,
-                                              location=self)
-            end_offset += 2
-
-        return values, end_offset
+        pass
 
 
 class Recursive(compiler.Recursive, Type):
@@ -1530,7 +1091,7 @@ class Recursive(compiler.Recursive, Type):
         self.inner.encode(data, encoded)
 
     def decode(self, data, offset, values=None):
-        return self.inner.decode(data, offset)
+        pass
 
 
 class CompiledType(compiler.CompiledType):
@@ -1547,7 +1108,7 @@ class CompiledType(compiler.CompiledType):
         return encoded
 
     def decode(self, data):
-        return self.decode_with_length(data)[0]
+        pass
 
     def decode_with_length(self, data):
         """
@@ -1555,21 +1116,11 @@ class CompiledType(compiler.CompiledType):
         :param data:
         :return:
         """
-        try:
-            decoded, offset = self._type.decode(bytearray(data), 0)
-            # Raise DecodeError
-            check_decode_error(self._type, decoded, data, offset)
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(self._type)
-            raise e
-        return decoded, offset
+        pass
 
 
 def get_tag_no_encoding(member):
-    value = (member.tag[0] & ~Encoding.CONSTRUCTED)
-
-    return bytearray([value]) + member.tag[1:]
+    pass
 
 
 class Compiler(compiler.Compiler):
@@ -1779,11 +1330,6 @@ def decode_full_length(data):
     :param data:
     :return:
     """
-    try:
-        return skip_tag_length_contents(bytearray(data), 0)
-    except MissingDataError as e:
-        return e.offset + e.expected_length
-    except OutOfByteDataError:
-        return None
+    pass
 
 

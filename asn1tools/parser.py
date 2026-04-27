@@ -52,24 +52,22 @@ class Tokens(object):
         self.tokens = tokens
 
     def __getitem__(self, index):
-        return self.tokens[index]
+        pass
 
     def __len__(self):
-        return len(self.tokens)
+        pass
 
     def __iter__(self):
-        for token in self.tokens:
-            yield token
+        pass
 
     def __bool__(self):
-        return len(self.tokens) > 0
+        pass
 
     def __eq__(self, other):
-        return other == self.tag
+        pass
 
     def __repr__(self):
-        return "Tokens(tag='{}', tokens='{}')".format(self.tag,
-                                                      self.tokens)
+        pass
 
 
 class Tag(Group):
@@ -79,25 +77,19 @@ class Tag(Group):
         self.tag = tag
 
     def postParse(self, instring, loc, tokenlist):
-        return Tokens(self.tag, tokenlist.asList())
+        pass
 
 
 def merge_dicts(dicts):
-    return {k: v for d in dicts for k, v in d.items()}
+    pass
 
 
 def convert_integer(_s, _l, tokens):
-    try:
-        return int(tokens[0])
-    except (IndexError, ValueError):
-        return tokens
+    pass
 
 
 def convert_real_number(_s, _l, tokens):
-    if '.' not in tokens[0]:
-        tokens = int(tokens[0])
-
-    return tokens
+    pass
 
 
 def convert_number(token):
@@ -111,514 +103,136 @@ def convert_number(token):
 
 
 def convert_size(tokens):
-    if len(tokens) == 0:
-        return None
-
-    tokens = tokens[0]
-
-    if tokens[0] == 'SIZE':
-        values = []
-
-        for item_tokens in tokens[1].asList():
-            if '..' in item_tokens:
-                value = (convert_number(item_tokens[0]),
-                         convert_number(item_tokens[2]))
-            else:
-                value = convert_number(item_tokens[0])
-
-            values.append(value)
-
-        return values
-    elif isinstance(tokens[0], dict):
-        if 'size' in tokens[0]:
-            return tokens[0]['size']
+    pass
 
 
 def convert_table(tokens):
-    tokens = tokens[0]
-
-    try:
-        if isinstance(tokens[1][0][0], list):
-            defined_object_set = tokens[1][0][0][0]
-        else:
-            defined_object_set = tokens[1][0][0]
-    except IndexError:
-        return None
-
-    try:
-        component_ids = tokens[4]
-    except IndexError:
-        return defined_object_set
-
-    return [defined_object_set, component_ids]
+    pass
 
 
 def convert_enum_values(string, location, tokens):
-    number = 0
-    values = []
-    used_numbers = []
-    root, extension = tokens
-    root = root.asList()
-    extension = extension.asList()
-
-    def add_used_numbers(items):
-        for item in items:
-            if not isinstance(item, list):
-                continue
-
-            item_number = item[2]
-
-            if item_number in used_numbers:
-                raise ParseError(
-                    'Duplicated ENUMERATED number {} at line {}.'.format(
-                        item_number,
-                        lineno(location, string)))
-
-            used_numbers.append(item_number)
-
-    # Root enumeration.
-    add_used_numbers(root)
-
-    for token in root:
-        if isinstance(token, list):
-            values.append((token[0], token[2]))
-        else:
-            while number in used_numbers:
-                number += 1
-
-            used_numbers.append(number)
-            values.append((token, number))
-            number += 1
-
-    # Optional additional enumeration.
-    if extension:
-        values.append(EXTENSION_MARKER)
-        additional = extension[1:]
-        add_used_numbers(additional)
-
-        for token in additional:
-            if isinstance(token, list):
-                number = token[2]
-                values.append((token[0], number))
-            else:
-                if number in used_numbers:
-                    raise ParseError(
-                        'Duplicated ENUMERATED number {} at line {}.'.format(
-                            number,
-                            lineno(location, string)))
-
-                values.append((token, number))
-                used_numbers.append(number)
-
-            number += 1
-
-    return values
+    pass
 
 
 def convert_tag(tokens):
-    if len(tokens) > 0:
-        if len(tokens[0]) == 1:
-            tag = {
-                'number': int(tokens[0][0])
-            }
-        else:
-            tag = {
-                'number': convert_number(tokens[0][1]),
-                'class': tokens[0][0]
-            }
-
-        if tokens[1]:
-            tag['kind'] = tokens[1][0] if tokens[1] else None
-
-        return tag
+    pass
 
 
 def convert_value_range(_s, _l, tokens):
-    tokens = tokens.asList()
-    minimum = tokens[0]
-
-    if isinstance(minimum, list):
-        minimum = minimum[0]
-
-    maximum = tokens[1]
-
-    if isinstance(maximum, list):
-        maximum = maximum[0]
-
-    return (minimum, maximum)
+    pass
 
 
 def convert_inner_type_constraints(_s, _l, tokens):
-    tokens = tokens.asList()
-    components = []
-
-    if tokens[0] == 'WITH COMPONENTS':
-        for item_tokens in tokens[2]:
-            if item_tokens == '...':
-                value = EXTENSION_MARKER
-            elif len(item_tokens) == 2:
-                if isinstance(item_tokens[1], list):
-                    value = item_tokens[1][0]
-
-                    if isinstance(value, list):
-                        value = value[0]
-
-                    value = (item_tokens[0], value)
-                else:
-                    value = (item_tokens[0], item_tokens[1])
-            else:
-                value = item_tokens
-
-            components.append(value)
-
-        return {'with-components': components}
-    else:
-        return {}
+    pass
 
 
 def convert_size_constraint(_s, _l, tokens):
-    tokens = tokens.asList()[1]
-    values = []
-
-    for item_tokens in tokens:
-        if item_tokens == '...':
-            value = EXTENSION_MARKER
-        elif '..' in item_tokens:
-            value = (convert_number(item_tokens[0]),
-                     convert_number(item_tokens[2]))
-        else:
-            value = convert_number(item_tokens[0])
-
-        values.append(value)
-
-    return {'size': values}
+    pass
 
 
 def convert_permitted_alphabet(_s, _l, tokens):
-    tokens = tokens.asList()
-    values = []
-
-    for token in tokens[1:]:
-        if isinstance(token[0], list):
-            for char in token[0][0]:
-                values.append((char, char))
-        else:
-            values.append(token[0])
-
-    return {'from': values}
+    pass
 
 
 def convert_constraint(_s, _l, tokens):
-    tokens = tokens.asList()
+    pass
     # print('constraint:', tokens)
 
 
 def convert_members(tokens):
-    members = []
-
-    for member_tokens in tokens:
-        if member_tokens in [['...'], '...']:
-            members.append(EXTENSION_MARKER)
-            continue
-
-        if member_tokens[0] == 'COMPONENTS OF':
-            members.append({
-                'components-of': member_tokens[1][0]['type']
-            })
-            continue
-
-        if member_tokens[0] == '[[':
-            members.append(convert_members(member_tokens[1]))
-            continue
-
-        if len(member_tokens) == 2:
-            member_tokens, qualifiers = member_tokens
-            qualifiers = qualifiers.asList()
-        else:
-            qualifiers = []
-
-        member = convert_type(member_tokens[2], [])
-        member['name'] = member_tokens[0]
-
-        if 'OPTIONAL' in qualifiers:
-            member['optional'] = True
-
-        if 'DEFAULT' in qualifiers:
-            if len(qualifiers[1]) == 0:
-                value = []
-            else:
-                value = convert_value(qualifiers[1], member['type'])
-
-            member['default'] = value
-
-        tag = convert_tag(member_tokens[1])
-
-        if tag:
-            member['tag'] = tag
-
-        members.append(member)
-
-    return members
+    pass
 
 
 def convert_sequence_type(_s, _l, tokens):
-    return {
-        'type': 'SEQUENCE',
-        'members': convert_members(tokens[2])
-    }
+    pass
 
 
 def convert_sequence_of_type(_s, _l, tokens):
-    is_named_element = len(tokens) == 6
-
-    converted_type = {
-        'type': 'SEQUENCE OF',
-        'element': convert_type(tokens[5 if is_named_element else 4], []),
-    }
-
-    if (is_named_element):
-        converted_type['element_name'] = tokens[3]
-
-    if len(tokens[1]) > 0:
-        converted_type['size'] = tokens[1][0][0]['size']
-
-        if len(tokens[1]) > 1 and tokens[1][1] == '...':
-            converted_type['size'].append(None)
-
-    tag = convert_tag(tokens[4 if is_named_element else 3])
-
-    if tag:
-        converted_type['element']['tag'] = tag
-
-    return converted_type
+    pass
 
 
 def convert_set_type(_s, _l, tokens):
-    return {
-        'type': 'SET',
-        'members': convert_members(tokens[2])
-    }
+    pass
 
 
 def convert_set_of_type(_s, _l, tokens):
-    is_named_element = len(tokens) == 6
-
-    converted_type = {
-        'type': 'SET OF',
-        'element': convert_type(tokens[5 if is_named_element else 4], [])
-    }
-
-    if (is_named_element):
-        converted_type['element_name'] = tokens[3]
-
-    if len(tokens[1]) > 0:
-        converted_type['size'] = tokens[1][0][0]['size']
-
-        if len(tokens[1]) > 1 and tokens[1][1] == '...':
-            converted_type['size'].append(None)
-
-    tag = convert_tag(tokens[4 if is_named_element else 3])
-
-    if tag:
-        converted_type['element']['tag'] = tag
-
-    return converted_type
+    pass
 
 
 def convert_choice_type(_s, _l, tokens):
-    return {
-        'type': 'CHOICE',
-        'members': convert_members(tokens[2])
-    }
+    pass
 
 
 def convert_defined_type(_s, _l, tokens):
-    converted = {
-        'type': tokens[0]
-    }
-
-    # actual-parameters
-    if len(tokens) == 2:
-        converted.update(tokens[1])
-
-    return converted
+    pass
 
 
 def convert_integer_type(_s, _l, tokens):
-    tokens = tokens.asList()
-    compiled = {'type': 'INTEGER'}
-
-    if tokens[1]:
-        compiled['named-numbers'] = {
-            item[0]: item[2] for item in tokens[1]
-        }
-
-    return compiled
+    pass
 
 
 def convert_real_type(_s, _l, _tokens):
-    return {'type': 'REAL'}
+    pass
 
 
 def convert_enumerated_type(string, location, tokens):
-    return {
-        'type': 'ENUMERATED',
-        'values': convert_enum_values(string, location, tokens[2])
-    }
+    pass
 
 
 def convert_keyword_type(_s, _l, tokens):
-    return {
-        'type': tokens[0]
-    }
+    pass
 
 
 def convert_print(_s, _l, tokens):
-    print('convert_print', tokens)
+    pass
 
 
 def convert_object_identifier_type(_s, _l, _tokens):
-    return {
-        'type': 'OBJECT IDENTIFIER'
-    }
+    pass
 
 
 def convert_bit_string_type(_s, _l, tokens):
-    converted_type = {
-        'type': 'BIT STRING'
-    }
-
-    named_bit_list = tokens.asList()[1]
-
-    if named_bit_list:
-        converted_type['named-bits'] = [
-            tuple(named_bit) for named_bit in named_bit_list
-        ]
-
-    return converted_type
+    pass
 
 
 def convert_octet_string_type(_s, _l, _tokens):
-    return {
-        'type': 'OCTET STRING'
-    }
+    pass
 
 
 def convert_ia5_string_type(_s, _l, _tokens):
-    return {
-        'type': 'IA5String'
-    }
+    pass
 
 
 def convert_any_defined_by_type(_s, _l, tokens):
-    return {
-        'type': 'ANY DEFINED BY',
-        'value': tokens[1],
-        'choices': {}
-    }
+    pass
 
 
 def convert_actual_parameter_list(_s, _l, tokens):
-    tokens = tokens.asList()[0]
-    converted = []
-
-    for parameter in tokens:
-        converted.append(parameter[0][0])
-
-    if converted:
-        converted = {'actual-parameters': converted}
-    else:
-        converted = None
-
-    return converted
+    pass
 
 
 def convert_parameter_list(_s, _l, tokens):
-    tokens = tokens.asList()
-
-    if tokens[0]:
-        converted = {'parameters': tokens[0]}
-    else:
-        converted = None
-
-    return converted
+    pass
 
 
 def convert_null_type(_s, _l, _tokens):
-    return {
-        'type': 'NULL'
-    }
+    pass
 
 
 def convert_boolean_type(_s, _l, _tokens):
-    return {
-        'type': 'BOOLEAN'
-    }
+    pass
 
 
 def convert_type(tokens, parameters):
-    converted_type, constraints = tokens
-
-    restricted_to = []
-
-    for constraint_tokens in constraints:
-        if isinstance(constraint_tokens, ParseResults):
-            constraint_tokens = constraint_tokens.asList()
-
-        if constraint_tokens == '...':
-            if restricted_to:
-                restricted_to.append(EXTENSION_MARKER)
-
-            if 'size' in converted_type:
-                converted_type['size'].append(None)
-        elif len(constraint_tokens) == 1:
-            if not isinstance(constraint_tokens[0], dict):
-                restricted_to.append(convert_number(constraint_tokens[0]))
-            elif 'size' in constraint_tokens[0]:
-                converted_type.update(constraint_tokens[0])
-            elif 'from' in constraint_tokens[0]:
-                converted_type.update(constraint_tokens[0])
-            elif 'with-components' in constraint_tokens[0]:
-                converted_type.update(constraint_tokens[0])
-
-    if isinstance(parameters, dict):
-        converted_type.update(parameters)
-
-    if '{' in restricted_to:
-        restricted_to = []
-
-    if restricted_to:
-        converted_type['restricted-to'] = restricted_to
-
-    types = [
-        'BIT STRING',
-        'OCTET STRING',
-        'IA5String',
-        'BMPString',
-        'VisibleString',
-        'UTF8String',
-        'NumericString',
-        'PrintableString'
-    ]
-
-    if converted_type['type'] in types:
-        size = convert_size(constraints)
-
-        if size:
-            converted_type['size'] = size
-
-    if '&' in converted_type['type']:
-        converted_type['table'] = convert_table(tokens.asList()[1:])
-
-    return converted_type
+    pass
 
 
 def convert_bstring(_s, _l, tokens):
-    return '0b' + re.sub(r"[\sB']", '', tokens[0])
+    pass
 
 
 def convert_hstring(_s, _l, tokens):
-    return '0x' + re.sub(r"[\sH']", '', tokens[0]).lower()
+    pass
 
 
 def convert_bit_string_value(tokens):
@@ -660,192 +274,43 @@ def convert_value(tokens, type_=None):
 
 
 def convert_parameterized_object_set_assignment(_s, _l, tokens):
-    members = []
-
-    try:
-        for member_tokens in tokens[4].asList():
-            if len(member_tokens[0]) == 1:
-                member = member_tokens[0][0]
-            else:
-                member = {}
-
-                for item_tokens in member_tokens[0]:
-                    name = item_tokens[0]
-                    value = item_tokens[1][0]
-
-                    if isinstance(value, Tokens):
-                        value = value[0]
-
-                    member[name] = convert_number(value)
-
-            members.append(member)
-    except (IndexError, KeyError):
-        pass
-
-    converted_type = {
-        'class': tokens[1],
-        'members': members
-    }
-
-    return ('parameterized-object-set-assignment',
-            tokens[0],
-            converted_type)
+    pass
 
 
 def convert_parameterized_object_assignment(_s, _l, tokens):
-    type_ = tokens[1]
-
-    converted_type = {
-        'type': type_,
-        'value': None
-    }
-
-    return ('parameterized-object-assignment',
-            tokens[0],
-            converted_type)
+    pass
 
 
 def convert_parameterized_object_class_assignment(_s, _l, tokens):
-    members = []
-
-    for member in tokens[3]:
-        if member[0][1].islower():
-            converted_member = member[1][0]
-
-            if isinstance(converted_member, Tokens):
-                converted_member = converted_member[0]
-        else:
-            converted_member = {'type': 'OpenType'}
-
-        converted_member['name'] = member[0]
-
-        members.append(converted_member)
-
-    converted_type = {
-        'members': members
-    }
-
-    return ('parameterized-object-class-assignment',
-            tokens[0],
-            converted_type)
+    pass
 
 
 def convert_parameterized_type_assignment(_s, _l, tokens):
-    tokens = tokens.asList()
-    converted_type = convert_type(tokens[4], tokens[1])
-
-    try:
-        tag = convert_tag(tokens[3])
-    except ValueError:
-        tag = None
-
-    if tag:
-        converted_type['tag'] = tag
-
-    return ('parameterized-type-assignment',
-            tokens[0],
-            converted_type)
+    pass
 
 
 def convert_parameterized_value_assignment(_s, _l, tokens):
-    type_ = tokens[1][0][0]
-
-    if isinstance(type_, Tokens):
-        type_ = type_[0]
-    elif isinstance(type_, dict):
-        type_ = type_['type']
-
-    converted_type = {
-        'type': type_,
-        'value': convert_value(tokens[2], type_)
-    }
-
-    return ('parameterized-value-assignment',
-            tokens[0],
-            converted_type)
+    pass
 
 
 def convert_imports(_s, _l, tokens):
-    tokens = tokens.asList()
-    imports = {}
-
-    if tokens:
-        for from_tokens in tokens:
-            from_name = from_tokens[2]
-
-            LOGGER.debug("Converting imports from '%s'.", from_name)
-
-            imported = from_tokens[0]
-
-            if from_name in imports:
-                imported = list(set(imports[from_name] + imported))
-
-            imports[from_name] = sorted(imported)
-
-    return {'imports': imports}
+    pass
 
 
 def convert_assignment_list(_s, _l, tokens):
-    types = {}
-    values = {}
-    object_classes = {}
-    object_sets = {}
-
-    for kind, name, value in tokens:
-        if kind == 'parameterized-object-set-assignment':
-            if name in object_sets:
-                LOGGER.warning("Object set '%s' already defined.", name)
-
-            object_sets[name] = value
-        elif kind == 'parameterized-object-assignment':
-            if name in values:
-                LOGGER.warning("Object '%s' already defined.", name)
-
-            values[name] = value
-        elif kind == 'parameterized-object-class-assignment':
-            if name in object_classes:
-                LOGGER.warning("Object class '%s' already defined.", name)
-
-            object_classes[name] = value
-        elif kind == 'parameterized-type-assignment':
-            if name in types:
-                LOGGER.warning("Type '%s' already defined.", name)
-
-            types[name] = value
-        elif kind == 'parameterized-value-assignment':
-            if name in values:
-                LOGGER.warning("Value '%s' already defined.", name)
-
-            values[name] = value
-        else:
-            raise InternalParserError(
-                'Unrecognized assignment kind {}.'.format(kind))
-
-    return {
-        'types': types,
-        'values': values,
-        'object-classes': object_classes,
-        'object-sets': object_sets
-    }
+    pass
 
 
 def convert_module_body(_s, _l, tokens):
-    return merge_dicts(tokens)
+    pass
 
 
 def convert_module_definition(_s, _l, tokens):
-    tokens = tokens.asList()
-    module = tokens[1][0]
-    module['extensibility-implied'] = (tokens[0][3] != [])
-
-    if tokens[0][2]:
-        module['tags'] = tokens[0][2][0]
-
-    return {tokens[0][0]: module}
+    pass
 
 
 def convert_specification(_s, _l, tokens):
-    return merge_dicts(tokens)
+    pass
 
 
 def create_grammar():

@@ -43,28 +43,7 @@ class Specification(object):
                  decode_length,
                  type_checkers,
                  constraints_checkers):
-        self._modules = modules
-        self._decode_length = decode_length
-        self._types = {}
-
-        duplicated = set()
-
-        for module_name in modules:
-            types = modules[module_name]
-
-            for type_name, type_ in types.items():
-                type_.type_checker = type_checkers[module_name][type_name]
-                type_.constraints_checker = constraints_checkers[module_name][type_name]
-
-                if type_name in duplicated:
-                    continue
-
-                if type_name in self._types:
-                    del self._types[type_name]
-                    duplicated.add(type_name)
-                    continue
-
-                self._types[type_name] = type_
+        pass
 
     @property
     def types(self):
@@ -78,8 +57,7 @@ class Specification(object):
         b'0\\x0e\\x02\\x01\\x01\\x16\\x09Is 1+1=3?'
 
         """
-
-        return self._types
+        pass
 
     @property
     def modules(self):
@@ -94,8 +72,7 @@ class Specification(object):
         b'0\\x0e\\x02\\x01\\x01\\x16\\x09Is 1+1=3?'
 
         """
-
-        return self._modules
+        pass
 
     def encode(self,
                name,
@@ -157,19 +134,7 @@ class Specification(object):
         {'id': 1, 'question': 'Is 1+1=3?'}
 
         """
-
-        try:
-            type_ = self._types[name]
-        except KeyError:
-            raise DecodeError(
-                "Type '{}' not found in types dictionary.".format(name))
-
-        decoded = type_.decode(data)
-
-        if check_constraints:
-            type_.check_constraints(decoded)
-
-        return decoded
+        pass
 
     def decode_with_length(self, name, data, check_constraints=False):
         """Same as :func:`~asn1tools.compiler.Specification.decode`, but also
@@ -182,19 +147,7 @@ class Specification(object):
         ({'id': 1, 'question': 'Is 1+1=3?'}, 16)
 
         """
-
-        try:
-            type_ = self._types[name]
-        except KeyError:
-            raise DecodeError(
-                "Type '{}' not found in types dictionary.".format(name))
-
-        decoded, length = type_.decode_with_length(data)
-
-        if check_constraints:
-            type_.check_constraints(decoded)
-
-        return decoded, length
+        pass
 
     def decode_length(self, data):
         """Decode the length of given data `data`. Returns None if not enough
@@ -208,8 +161,7 @@ class Specification(object):
         16
 
         """
-
-        return self._decode_length(data)
+        pass
 
 
 def _compile_any_defined_by_type(type_, choices):
@@ -335,11 +287,7 @@ def compile_string(string,
     ...     foo = asn1tools.compile_string(fin.read())
 
     """
-
-    return compile_dict(parse_string(string),
-                        codec,
-                        any_defined_by_choices,
-                        numeric_enums)
+    pass
 
 
 def compile_files(filenames,
@@ -399,5 +347,4 @@ def pre_process_dict(specification):
     and adding extension markers if EXTENSIBILITY IMPLIED is active.
 
     """
-
-    return compiler.pre_process(specification)
+    pass

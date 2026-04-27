@@ -16,17 +16,4 @@ def generate(compiled, codec):
     """Generate Rust source code from given compiled specification.
 
     """
-
-    date = time.ctime()
-
-    if codec == 'uper':
-        helpers, types_code = uper.generate(compiled)
-    else:
-        raise Exception()
-
-    source = SOURCE_FMT.format(version=__version__,
-                               date=date,
-                               helpers=helpers,
-                               types_code=types_code)
-
-    return source
+    pass

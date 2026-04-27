@@ -37,7 +37,7 @@ class StringType(Type):
         return data
 
     def decode(self, data):
-        return data
+        pass
 
 
 class MembersType(Type):
@@ -76,31 +76,10 @@ class MembersType(Type):
         return values
 
     def decode(self, data):
-        values = {}
-
-        for member in self.members:
-            name = member.name
-
-            if name in data:
-                try:
-                    value = member.decode(data[name])
-                except ErrorWithLocation as e:
-                    # Add member location
-                    e.add_location(member)
-                    raise e
-                values[name] = value
-            elif member.optional:
-                pass
-            elif member.has_default():
-                values[name] = member.get_default()
-
-        return values
+        pass
 
     def __repr__(self):
-        return '{}({}, [{}])'.format(
-            self.__class__.__name__,
-            self.name,
-            ', '.join([repr(member) for member in self.members]))
+        pass
 
 
 class Boolean(Type):
@@ -112,7 +91,7 @@ class Boolean(Type):
         return data
 
     def decode(self, data):
-        return data
+        pass
 
 
 class Integer(Type):
@@ -124,7 +103,7 @@ class Integer(Type):
         return data
 
     def decode(self, data):
-        return data
+        pass
 
 
 class Real(Type):
@@ -143,16 +122,7 @@ class Real(Type):
             return data
 
     def decode(self, data):
-        if isinstance(data, float):
-            return data
-        else:
-            return {
-                'INF': float('inf'),
-                '-INF': float('-inf'),
-                'NaN': float('nan'),
-                '0': 0.0,
-                '-0': 0.0
-            }[data]
+        pass
 
 
 class Null(Type):
@@ -164,20 +134,13 @@ class Null(Type):
         return data
 
     def decode(self, data):
-        return data
+        pass
 
 
 class BitString(Type):
 
     def __init__(self, name, minimum, maximum):
-        super(BitString, self).__init__(name, 'BIT STRING')
-
-        if minimum is None and maximum is None:
-            self.size = None
-        elif minimum == maximum:
-            self.size = minimum
-        else:
-            self.size = None
+        pass
 
     def encode(self, data):
         value = format_bytes(data[0]).upper()
@@ -191,10 +154,7 @@ class BitString(Type):
         return value
 
     def decode(self, data):
-        if self.size is None:
-            return (binascii.unhexlify(data['value']), data['length'])
-        else:
-            return (binascii.unhexlify(data), self.size)
+        pass
 
 
 class OctetString(Type):
@@ -206,7 +166,7 @@ class OctetString(Type):
         return format_bytes(data).upper()
 
     def decode(self, data):
-        return binascii.unhexlify(data)
+        pass
 
 
 class ObjectIdentifier(Type):
@@ -218,22 +178,13 @@ class ObjectIdentifier(Type):
         return data
 
     def decode(self, data):
-        return str(data)
+        pass
 
 
 class Enumerated(Type):
 
     def __init__(self, name, values, numeric):
-        super(Enumerated, self).__init__(name, 'ENUMERATED')
-
-        if numeric:
-            self.values = {k: k for k in enum_values_as_dict(values)}
-        else:
-            self.values = {
-                v: v for v in enum_values_as_dict(values).values()
-            }
-
-        self.has_extension_marker = (EXTENSION_MARKER in values)
+        pass
 
     def format_values(self):
         return format_or(sorted(list(self.values)))
@@ -250,15 +201,7 @@ class Enumerated(Type):
         return value
 
     def decode(self, data):
-        if data in self.values:
-            return self.values[data]
-        elif self.has_extension_marker:
-            return None
-        else:
-            raise DecodeError(
-                "Expected enumeration value {}, but got '{}'.".format(
-                    self.format_values(),
-                    data))
+        pass
 
 
 class Sequence(MembersType):
@@ -283,17 +226,10 @@ class SequenceOf(Type):
         return values
 
     def decode(self, data):
-        values = []
-
-        for element_data in data:
-            value = self.element_type.decode(element_data)
-            values.append(value)
-
-        return values
+        pass
 
     def __repr__(self):
-        return 'SequenceOf({}, {})'.format(self.name,
-                                           self.element_type)
+        pass
 
 
 class Set(MembersType):
@@ -318,17 +254,10 @@ class SetOf(Type):
         return values
 
     def decode(self, data):
-        values = []
-
-        for element_data in data:
-            value = self.element_type.decode(element_data)
-            values.append(value)
-
-        return values
+        pass
 
     def __repr__(self):
-        return 'SetOf({}, {})'.format(self.name,
-                                      self.element_type)
+        pass
 
 
 class Choice(Type):
@@ -358,28 +287,10 @@ class Choice(Type):
             raise e
 
     def decode(self, data):
-        name, value = list(data.items())[0]
-
-        if name in self.name_to_member:
-            member = self.name_to_member[name]
-        elif self.has_extension_marker:
-            return (None, None)
-        else:
-            raise DecodeError(
-                "Expected choice {}, but got '{}'.".format(
-                    self.format_names(),
-                    name))
-        try:
-            return (name, member.decode(value))
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(member)
-            raise e
+        pass
 
     def __repr__(self):
-        return 'Choice({}, [{}])'.format(
-            self.name,
-            ', '.join([repr(member) for member in self.members]))
+        pass
 
 
 class UTF8String(StringType):
@@ -432,7 +343,7 @@ class UTCTime(StringType):
         return utc_time_from_datetime(data)
 
     def decode(self, data):
-        return utc_time_to_datetime(data)
+        pass
 
 
 class GeneralizedTime(StringType):
@@ -441,7 +352,7 @@ class GeneralizedTime(StringType):
         return generalized_time_from_datetime(data)
 
     def decode(self, data):
-        return generalized_time_to_datetime(data)
+        pass
 
 
 class Date(StringType):
@@ -450,7 +361,7 @@ class Date(StringType):
         return str(data)
 
     def decode(self, data):
-        return datetime.date(*time.strptime(data, '%Y-%m-%d')[:3])
+        pass
 
 
 class TimeOfDay(StringType):
@@ -459,7 +370,7 @@ class TimeOfDay(StringType):
         return str(data)
 
     def decode(self, data):
-        return datetime.time(*time.strptime(data, '%H:%M:%S')[3:6])
+        pass
 
 
 class DateTime(StringType):
@@ -468,7 +379,7 @@ class DateTime(StringType):
         return str(data).replace(' ', 'T')
 
     def decode(self, data):
-        return datetime.datetime(*time.strptime(data, '%Y-%m-%dT%H:%M:%S')[:6])
+        pass
 
 
 class Any(Type):
@@ -498,7 +409,7 @@ class Recursive(compiler.Recursive, Type):
         return self._inner.encode(data)
 
     def decode(self, data):
-        return self._inner.decode(data)
+        pass
 
 
 class CompiledType(compiler.CompiledType):
@@ -519,12 +430,7 @@ class CompiledType(compiler.CompiledType):
         return string.encode('utf-8')
 
     def decode(self, data):
-        try:
-            return self._type.decode(json.loads(data.decode('utf-8')))
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(self._type)
-            raise e
+        pass
 
 
 class Compiler(compiler.Compiler):

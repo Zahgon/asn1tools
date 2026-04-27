@@ -55,14 +55,7 @@ def to_int(chars):
 
 
 def to_byte_array(num, number_of_bits):
-    byte_array = bytearray()
-
-    while number_of_bits > 0:
-        byte_array.insert(0, (num & 0xff))
-        num >>= 8
-        number_of_bits -= 8
-
-    return byte_array
+    pass
 
 
 def integer_as_number_of_bits(size):
@@ -82,17 +75,7 @@ def integer_as_number_of_bits_power_of_two(size):
     positive integer.
 
     """
-
-    if size == 0:
-        return 0
-    else:
-        bit_length = integer_as_number_of_bits(size)
-        bit_length_pow_2 = 1
-
-        while bit_length > bit_length_pow_2:
-            bit_length_pow_2 <<= 1
-
-        return bit_length_pow_2
+    pass
 
 
 def size_as_number_of_bytes(size):
@@ -128,7 +111,7 @@ class PermittedAlphabet(object):
         self.decode_map = decode_map
 
     def __len__(self):
-        return len(self.encode_map)
+        pass
 
     def encode(self, value):
         try:
@@ -141,12 +124,7 @@ class PermittedAlphabet(object):
                     value))
 
     def decode(self, value):
-        try:
-            return self.decode_map[value]
-        except KeyError:
-            raise DecodeError(
-                "Expected a value in {}, but got {:d}.".format(
-                    list(self.decode_map), value))
+        pass
 
 
 class Encoder(object):
@@ -158,13 +136,7 @@ class Encoder(object):
         self.chunks = []
 
     def __iadd__(self, other):
-        for value, number_of_bits in other.chunks:
-            self.append_non_negative_binary_integer(value, number_of_bits)
-
-        self.append_non_negative_binary_integer(other.value,
-                                                other.number_of_bits)
-
-        return self
+        pass
 
     def reset(self):
         self.number_of_bits = 0
@@ -373,21 +345,13 @@ class Encoder(object):
                                                 8 * number_of_bytes)
 
     def __repr__(self):
-        return format_bytes(self.as_bytearray())
+        pass
 
 
 class Decoder(object):
 
     def __init__(self, encoded):
-        self.number_of_bits = (8 * len(encoded))
-        self.total_number_of_bits = self.number_of_bits
-
-        if len(encoded) > 0:
-            value = int(binascii.hexlify(encoded), 16)
-            value |= (0x80 << self.number_of_bits)
-            self.value = bin(value)[10:]
-        else:
-            self.value = ''
+        pass
 
     def align(self):
         self.align_always()
@@ -397,145 +361,52 @@ class Decoder(object):
         self.number_of_bits -= width
 
     def number_of_read_bits(self):
-        return self.total_number_of_bits - self.number_of_bits
+        pass
 
     def skip_bits(self, number_of_bits):
-        if number_of_bits > self.number_of_bits:
-            raise OutOfDataError(self.number_of_read_bits())
-
-        self.number_of_bits -= number_of_bits
+        pass
 
     def read_bit(self):
         """Read a bit.
 
         """
-
-        if self.number_of_bits == 0:
-            raise OutOfDataError(self.number_of_read_bits())
-
-        bit = int(self.value[self.number_of_read_bits()])
-        self.number_of_bits -= 1
-
-        return bit
+        pass
 
     def read_bits(self, number_of_bits):
         """Read given number of bits.
 
         """
-
-        if number_of_bits > self.number_of_bits:
-            raise OutOfDataError(self.number_of_read_bits())
-
-        offset = self.number_of_read_bits()
-        value = self.value[offset:offset + number_of_bits]
-        self.number_of_bits -= number_of_bits
-        value = '10000000' + value
-        number_of_alignment_bits = (8 - (number_of_bits % 8))
-
-        if number_of_alignment_bits != 8:
-            value += '0' * number_of_alignment_bits
-
-        return binascii.unhexlify(hex(int(value, 2))[4:].rstrip('L'))
+        pass
 
     def read_bytes(self, number_of_bytes):
-        return self.read_bits(8 * number_of_bytes)
+        pass
 
     def read_non_negative_binary_integer(self, number_of_bits):
         """Read an integer value of given number of bits.
 
         """
-
-        if number_of_bits > self.number_of_bits:
-            raise OutOfDataError(self.number_of_read_bits())
-
-        if number_of_bits == 0:
-            return 0
-
-        offset = self.number_of_read_bits()
-        value = self.value[offset:offset + number_of_bits]
-        self.number_of_bits -= number_of_bits
-
-        return int(value, 2)
+        pass
 
     def read_length_determinant(self):
-        value = self.read_non_negative_binary_integer(8)
-
-        if (value & 0x80) == 0x00:
-            return value
-        elif (value & 0xc0) == 0x80:
-            return (((value & 0x7f) << 8)
-                    | (self.read_non_negative_binary_integer(8)))
-        else:
-            try:
-                return {
-                    0xc1: 16384,
-                    0xc2: 32768,
-                    0xc3: 49152,
-                    0xc4: 65536
-                }[value]
-            except KeyError:
-                raise DecodeError(
-                    'Bad length determinant fragmentation value 0x{:02x}.'.format(
-                        value))
+        pass
 
     def read_length_determinant_chunks(self):
-        while True:
-            length = self.read_length_determinant()
-
-            yield length
-
-            if length < 16384:
-                break
+        pass
 
     def read_normally_small_non_negative_whole_number(self):
-        if not self.read_bit():
-            decoded = self.read_non_negative_binary_integer(6)
-        else:
-            length = self.read_length_determinant()
-            decoded = self.read_non_negative_binary_integer(8 * length)
-
-        return decoded
+        pass
 
     def read_normally_small_length(self):
-        if not self.read_bit():
-            return self.read_non_negative_binary_integer(6) + 1
-        elif not self.read_bit():
-            return self.read_non_negative_binary_integer(7)
-        else:
-            raise NotImplementedError(
-                'Normally small length number >64 is not yet supported.')
+        pass
 
     def read_constrained_whole_number(self,
                                       minimum,
                                       maximum,
                                       number_of_bits):
-        _range = (maximum - minimum + 1)
-
-        if _range <= 255:
-            value = self.read_non_negative_binary_integer(number_of_bits)
-        elif _range == 256:
-            self.align_always()
-            value = self.read_non_negative_binary_integer(8)
-        elif _range <= 65536:
-            self.align_always()
-            value = self.read_non_negative_binary_integer(16)
-        else:
-            self.align_always()
-            value = self.read_non_negative_binary_integer(number_of_bits)
-
-        return value + minimum
+        pass
 
     def read_unconstrained_whole_number(self):
-        length = self.read_length_determinant()
-        decoded = self.read_non_negative_binary_integer(8 * length)
-        number_of_bits = (8 * length)
-
-        if decoded & (1 << (number_of_bits - 1)):
-            mask = ((1 << number_of_bits) - 1)
-            decoded = (decoded - mask)
-            decoded -= 1
-
-        return decoded
+        pass
 
 
 class Type(BaseType):
@@ -563,19 +434,7 @@ class KnownMultiplierStringType(Type):
                  maximum=None,
                  has_extension_marker=False,
                  permitted_alphabet=None):
-        super(KnownMultiplierStringType, self).__init__(name,
-                                                        self.__class__.__name__)
-        self.set_size_range(minimum, maximum, has_extension_marker)
-
-        if permitted_alphabet is None:
-            permitted_alphabet = self.PERMITTED_ALPHABET
-
-        self.permitted_alphabet = permitted_alphabet
-        self.bits_per_character = integer_as_number_of_bits_power_of_two(
-            len(permitted_alphabet) - 1)
-
-        if len(self.PERMITTED_ALPHABET) < 2 ** self.bits_per_character:
-            self.permitted_alphabet = self.PERMITTED_ALPHABET
+        pass
 
     def set_size_range(self, minimum, maximum, has_extension_marker):
         self.minimum = minimum
@@ -627,52 +486,10 @@ class KnownMultiplierStringType(Type):
                     self.bits_per_character)
 
     def decode(self, decoder):
-        if self.has_extension_marker:
-            bit = decoder.read_bit()
-
-            if bit:
-                raise NotImplementedError(
-                    'String size extension is not yet implemented.')
-
-        if self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        else:
-            if self.minimum != self.maximum:
-                length = decoder.read_constrained_whole_number(self.minimum,
-                                                               self.maximum,
-                                                               self.number_of_bits)
-
-                if self.maximum > 1 and length > 0:
-                    decoder.align()
-            elif self.maximum * self.bits_per_character > 16:
-                decoder.align()
-                length = self.minimum
-            else:
-                length = self.minimum
-
-        data = bytearray()
-
-        for _ in range(length):
-            value = decoder.read_non_negative_binary_integer(self.bits_per_character)
-            value = self.permitted_alphabet.decode(value)
-            data += to_byte_array(value, self.bits_per_character)
-
-        return data.decode(self.ENCODING)
+        pass
 
     def decode_unbound(self, decoder):
-        decoder.align()
-        decoded = bytearray()
-        orig_bits_per_character = integer_as_number_of_bits_power_of_two(
-            len(self.ALPHABET) - 1)
-
-        for length in decoder.read_length_determinant_chunks():
-            for _ in range(length):
-                value = decoder.read_non_negative_binary_integer(
-                    self.bits_per_character)
-                value = self.permitted_alphabet.decode(value)
-                decoded += to_byte_array(value, orig_bits_per_character)
-
-        return decoded.decode(self.ENCODING)
+        pass
 
 
 class StringType(Type):
@@ -693,13 +510,7 @@ class StringType(Type):
             encoder.append_bytes(data)
 
     def decode(self, decoder):
-        decoder.align()
-        encoded = []
-
-        for length in decoder.read_length_determinant_chunks():
-            encoded.append(decoder.read_bytes(self.LENGTH_MULTIPLIER * length))
-
-        return b''.join(encoded).decode(self.ENCODING)
+        pass
 
 
 class MembersType(Type):
@@ -820,78 +631,17 @@ class MembersType(Type):
                     data))
 
     def decode(self, decoder):
-        if self.additions is not None:
-            if decoder.read_bit():
-                decoded = self.decode_root(decoder)
-                decoded.update(self.decode_additions(decoder))
-            else:
-                decoded = self.decode_root(decoder)
-        else:
-            decoded = self.decode_root(decoder)
-
-        return decoded
+        pass
 
     def decode_root(self, decoder):
-        values = {}
-        optionals = {
-            optional: decoder.read_bit()
-            for optional in self.optionals
-        }
-
-        for member in self.root_members:
-            if optionals.get(member, True):
-                try:
-                    value = member.decode(decoder)
-                except ErrorWithLocation as e:
-                    # Add member location
-                    e.add_location(member)
-                    raise e
-                values[member.name] = value
-            elif member.has_default():
-                values[member.name] = member.default
-
-        return values
+        pass
 
     def decode_additions(self, decoder):
         # Presence bit field.
-        length = decoder.read_normally_small_length()
-        presence_bits = decoder.read_non_negative_binary_integer(length)
-        decoder.align()
-        decoded = {}
-
-        for i in range(length):
-            if presence_bits & (1 << (length - i - 1)):
-                # Open type decoding.
-                open_type_length = decoder.read_length_determinant()
-                offset = decoder.number_of_bits
-
-                if i < len(self.additions):
-                    addition = self.additions[i]
-
-                    try:
-                        if isinstance(addition, AdditionGroup):
-                            decoded.update(addition.decode(decoder))
-                        else:
-                            decoded[addition.name] = addition.decode(decoder)
-                    except ErrorWithLocation as e:
-                        # Add member location
-                        e.add_location(addition)
-                        raise e
-                else:
-                    decoder.skip_bits(8 * open_type_length)
-
-                alignment_bits = (offset - decoder.number_of_bits) % 8
-
-                if alignment_bits != 0:
-                    decoder.skip_bits(8 - alignment_bits)
-
-        return decoded
+        pass
 
     def __repr__(self):
-        return '{}({}, [{}])'.format(
-            self.__class__.__name__,
-            self.name,
-            ', '.join([repr(member) for member in self.root_members]))
+        pass
 
 
 class ArrayType(Type):
@@ -903,17 +653,7 @@ class ArrayType(Type):
                  maximum,
                  has_extension_marker,
                  type_name):
-        super(ArrayType, self).__init__(name, type_name)
-        self.element_type = element_type
-        self.minimum = minimum
-        self.maximum = maximum
-        self.has_extension_marker = has_extension_marker
-
-        if is_unbound(minimum, maximum):
-            self.number_of_bits = None
-        else:
-            size = maximum - minimum
-            self.number_of_bits = integer_as_number_of_bits(size)
+        pass
 
     def encode(self, data, encoder):
         if self.has_extension_marker:
@@ -948,49 +688,13 @@ class ArrayType(Type):
                 self.element_type.encode(entry, encoder)
 
     def decode(self, decoder):
-        length = None
-
-        if self.has_extension_marker:
-            bit = decoder.read_bit()
-
-            if bit:
-                decoder.align()
-                length = decoder.read_length_determinant()
-
-        if length is not None:
-            pass
-        elif self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        elif self.minimum != self.maximum:
-            length = decoder.read_constrained_whole_number(self.minimum,
-                                                           self.maximum,
-                                                           self.number_of_bits)
-        else:
-            length = self.minimum
-
-        decoded = []
-
-        for _ in range(length):
-            decoded_element = self.element_type.decode(decoder)
-            decoded.append(decoded_element)
-
-        return decoded
+        pass
 
     def decode_unbound(self, decoder):
-        decoder.align()
-        decoded = []
-
-        for length in decoder.read_length_determinant_chunks():
-            for _ in range(length):
-                decoded_element = self.element_type.decode(decoder)
-                decoded.append(decoded_element)
-
-        return decoded
+        pass
 
     def __repr__(self):
-        return '{}({}, {})'.format(self.__class__.__name__,
-                                   self.name,
-                                   self.element_type)
+        pass
 
 
 class Boolean(Type):
@@ -1002,7 +706,7 @@ class Boolean(Type):
         encoder.append_bit(bool(data))
 
     def decode(self, decoder):
-        return bool(decoder.read_bit())
+        pass
 
 
 class Integer(Type):
@@ -1064,31 +768,7 @@ class Integer(Type):
                                                     number_of_bits)
 
     def decode(self, decoder):
-        if self.has_extension_marker:
-            if decoder.read_bit():
-                decoder.align()
-
-                return decoder.read_unconstrained_whole_number()
-
-        if self.number_of_bits is None:
-            decoder.align()
-
-            return decoder.read_unconstrained_whole_number()
-        else:
-            if self.number_of_indefinite_bits is None:
-                number_of_bits = self.number_of_bits
-            else:
-                number_of_bytes = decoder.read_constrained_whole_number(
-                    0,
-                    2 ** self.number_of_indefinite_bits,
-                    self.number_of_indefinite_bits)
-                number_of_bytes += 1
-                number_of_bits = (8 * number_of_bytes)
-                decoder.align()
-
-            return decoder.read_constrained_whole_number(self.minimum,
-                                                         self.maximum,
-                                                         number_of_bits)
+        pass
 
 
 class Real(Type):
@@ -1103,10 +783,7 @@ class Real(Type):
         encoder.append_bytes(encoded)
 
     def decode(self, decoder):
-        decoder.align()
-        length = decoder.read_length_determinant()
-
-        return decode_real(bytearray(decoder.read_bytes(length)))
+        pass
 
 
 class Null(Type):
@@ -1118,7 +795,7 @@ class Null(Type):
         pass
 
     def decode(self, _):
-        return None
+        pass
 
 
 class BitString(Type):
@@ -1129,18 +806,7 @@ class BitString(Type):
                  minimum,
                  maximum,
                  has_extension_marker):
-        super(BitString, self).__init__(name, 'BIT STRING')
-        self.minimum = minimum
-        self.maximum = maximum
-        self.has_extension_marker = has_extension_marker
-        self.named_bits = named_bits
-        self.has_named_bits = named_bits is not None
-
-        if is_unbound(minimum, maximum):
-            self.number_of_bits = None
-        else:
-            size = self.maximum - self.minimum
-            self.number_of_bits = integer_as_number_of_bits(size)
+        pass
 
     def is_default(self, value):
         clean_value = clean_bit_string_value(value,
@@ -1194,46 +860,16 @@ class BitString(Type):
             encoder.append_bits(data[offset // 8:(offset + length + 7) // 8], length)
 
     def decode(self, decoder):
-        if self.has_extension_marker:
-            if decoder.read_bit():
-                raise NotImplementedError(
-                    'BIT STRING extension is not yet implemented.')
-
-        if self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        else:
-            number_of_bits = self.minimum
-
-            if self.minimum != self.maximum:
-                number_of_bits = decoder.read_constrained_whole_number(
-                    self.minimum,
-                    self.maximum,
-                    self.number_of_bits)
-                decoder.align()
-            elif self.minimum > 16:
-                decoder.align()
-
-        value = decoder.read_bits(number_of_bits)
-
-        return (value, number_of_bits)
+        pass
 
     def decode_unbound(self, decoder):
-        decoder.align()
-        decoded = []
-        number_of_bits = 0
-
-        for length in decoder.read_length_determinant_chunks():
-            decoded.append(decoder.read_bits(length))
-            number_of_bits += length
-
-        return (b''.join(decoded), number_of_bits)
+        pass
 
 
 class OctetString(Type):
 
     def __init__(self, name, minimum, maximum, has_extension_marker):
-        super(OctetString, self).__init__(name, 'OCTET STRING')
-        self.set_size_range(minimum, maximum, has_extension_marker)
+        pass
 
     def set_size_range(self, minimum, maximum, has_extension_marker):
         self.minimum = minimum
@@ -1287,44 +923,10 @@ class OctetString(Type):
             encoder.append_bytes(data[offset:offset + length])
 
     def decode(self, decoder):
-        align = True
-
-        if self.has_extension_marker:
-            bit = decoder.read_bit()
-
-            if bit:
-                decoder.align()
-                length = decoder.read_length_determinant()
-
-                return decoder.read_bytes(length)
-
-        if self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        else:
-            length = self.minimum
-
-            if self.minimum != self.maximum:
-                length = decoder.read_constrained_whole_number(
-                    self.minimum,
-                    self.maximum,
-                    self.number_of_bits)
-            elif self.maximum <= 2:
-                align = False
-
-        if align:
-            decoder.align()
-
-        return decoder.read_bytes(length)
+        pass
 
     def decode_unbound(self, decoder):
-        decoder.align()
-        decoded = []
-
-        for length in decoder.read_length_determinant_chunks():
-            decoder.align()
-            decoded.append(decoder.read_bytes(length))
-
-        return b''.join(decoded)
+        pass
 
 
 class ObjectIdentifier(Type):
@@ -1339,64 +941,19 @@ class ObjectIdentifier(Type):
         encoder.append_bytes(bytearray(encoded_subidentifiers))
 
     def decode(self, decoder):
-        decoder.align()
-        length = decoder.read_length_determinant()
-        data = decoder.read_bytes(length)
-
-        return decode_object_identifier(bytearray(data), 0, len(data))
+        pass
 
 
 class Enumerated(Type):
 
     def __init__(self, name, values, numeric):
-        super(Enumerated, self).__init__(name, 'ENUMERATED')
-        root, additions = enum_values_split(values)
-        root = sorted(root, key=itemgetter(1))
-
-        # Root.
-        index_to_data, data_to_index = self.create_maps(root,
-                                                        numeric)
-        self.root_index_to_data = index_to_data
-        self.root_data_to_index = data_to_index
-        self.root_number_of_bits = integer_as_number_of_bits(len(index_to_data) - 1)
-
-        if numeric:
-            self.root_data_to_value = {k: k for k in enum_values_as_dict(root)}
-        else:
-            self.root_data_to_value = {v: k for k, v in enum_values_as_dict(root).items()}
-
-        # Optional additions.
-        if additions is None:
-            index_to_data = None
-            data_to_index = None
-        else:
-            index_to_data, data_to_index = self.create_maps(additions,
-                                                            numeric)
-
-        self.additions_index_to_data = index_to_data
-        self.additions_data_to_index = data_to_index
+        pass
 
     def create_maps(self, items, numeric):
-        if numeric:
-            index_to_data = {
-                index: value[1]
-                for index, value in enumerate(items)
-            }
-        else:
-            index_to_data = {
-                index: value[0]
-                for index, value in enumerate(items)
-            }
-
-        data_to_index = {
-            data: index
-            for index, data in index_to_data.items()
-        }
-
-        return index_to_data, data_to_index
+        pass
 
     def format_root_indexes(self):
-        return format_or(sorted(list(self.root_index_to_data)))
+        pass
 
     def encode(self, data, encoder):
         if self.additions_index_to_data is None:
@@ -1415,32 +972,10 @@ class Enumerated(Type):
                 encoder.append_normally_small_non_negative_whole_number(index)
 
     def decode(self, decoder):
-        if self.additions_index_to_data is None:
-            return self.decode_root(decoder)
-        else:
-            additions = decoder.read_bit()
-
-            if additions == 0:
-                return self.decode_root(decoder)
-            else:
-                index = decoder.read_normally_small_non_negative_whole_number()
-
-                if index in self.additions_index_to_data:
-                    return self.additions_index_to_data[index]
-                else:
-                    return None
+        pass
 
     def decode_root(self, decoder):
-        index = decoder.read_non_negative_binary_integer(self.root_number_of_bits)
-
-        try:
-            data = self.root_index_to_data[index]
-        except KeyError:
-            raise DecodeError(
-                'Expected enumeration index {}, but got {}.'.format(
-                    self.format_root_indexes(), index))
-
-        return data
+        pass
 
 
 class Sequence(MembersType):
@@ -1502,45 +1037,13 @@ class SetOf(ArrayType):
 class Choice(Type):
 
     def __init__(self, name, root_members, additions):
-        super(Choice, self).__init__(name, 'CHOICE')
-
-        # Root.
-        index_to_member, name_to_index = self.create_maps(root_members)
-        self.root_index_to_member = index_to_member
-        self.root_name_to_index = name_to_index
-        self.maximum = (len(root_members) - 1)
-        self.root_number_of_bits = integer_as_number_of_bits(self.maximum)
-
-        if self.maximum <= 65535:
-            self.number_of_indefinite_bits = None
-        else:
-            number_of_bits = ((self.root_number_of_bits + 7) // 8 - 1).bit_length()
-            self.number_of_indefinite_bits = number_of_bits
-
-        # Optional additions.
-        if additions is None:
-            index_to_member = None
-            name_to_index = None
-        else:
-            index_to_member, name_to_index = self.create_maps(additions)
-
-        self.additions_index_to_member = index_to_member
-        self.additions_name_to_index = name_to_index
+        pass
 
     def create_maps(self, members):
-        index_to_member = {
-            index: member
-            for index, member in enumerate(members)
-        }
-        name_to_index = {
-            member.name: index
-            for index, member in enumerate(members)
-        }
-
-        return index_to_member, name_to_index
+        pass
 
     def format_root_indexes(self):
-        return format_or(sorted(list(self.root_index_to_member)))
+        pass
 
     def format_names(self):
         members = list(self.root_index_to_member.values())
@@ -1626,84 +1129,19 @@ class Choice(Type):
         encoder += addition_encoder
 
     def decode(self, decoder):
-        if self.additions_index_to_member is not None:
-            if decoder.read_bit():
-                return self.decode_additions(decoder)
-            else:
-                return self.decode_root(decoder)
-        else:
-            return self.decode_root(decoder)
+        pass
 
     def decode_root(self, decoder):
-        if len(self.root_index_to_member) > 1:
-            index = self.decode_root_index(decoder)
-        else:
-            index = 0
-
-        try:
-            member = self.root_index_to_member[index]
-        except KeyError:
-            raise DecodeError(
-                'Expected choice index {}, but got {}.'.format(
-                    self.format_root_indexes(), index))
-        try:
-            return (member.name, member.decode(decoder))
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(member)
-            raise e
+        pass
 
     def decode_root_index(self, decoder):
-        if self.number_of_indefinite_bits is None:
-            number_of_bits = self.root_number_of_bits
-        else:
-            number_of_bytes = decoder.read_constrained_whole_number(
-                0,
-                2 ** self.number_of_indefinite_bits,
-                self.number_of_indefinite_bits)
-            number_of_bytes += 1
-            number_of_bits = (8 * number_of_bytes)
-            decoder.align()
-
-        return decoder.read_constrained_whole_number(0,
-                                                     self.maximum,
-                                                     number_of_bits)
+        pass
 
     def decode_additions(self, decoder):
-        index = decoder.read_normally_small_non_negative_whole_number()
-
-        if index in self.additions_index_to_member:
-            addition = self.additions_index_to_member[index]
-        else:
-            addition = None
-
-        # Open type decoding.
-        decoder.align()
-        length = 8 * decoder.read_length_determinant()
-        offset = decoder.number_of_bits
-
-        if addition is None:
-            name = None
-            decoded = None
-        else:
-            name = addition.name
-            try:
-                decoded = addition.decode(decoder)
-            except ErrorWithLocation as e:
-                # Add member location
-                e.add_location(addition)
-                raise e
-            length -= (offset - decoder.number_of_bits)
-
-        decoder.skip_bits(length)
-
-        return (name, decoded)
+        pass
 
     def __repr__(self):
-        return 'Choice({}, [{}])'.format(
-            self.name,
-            ', '.join([repr(member)
-                       for member in self.root_name_to_index]))
+        pass
 
 
 class UTF8String(Type):
@@ -1719,13 +1157,7 @@ class UTF8String(Type):
             encoder.append_bytes(encoded[offset:offset + length])
 
     def decode(self, decoder):
-        decoder.align()
-        encoded = []
-
-        for length in decoder.read_length_determinant_chunks():
-            encoded.append(decoder.read_bytes(length))
-
-        return b''.join(encoded).decode('utf-8')
+        pass
 
 
 class NumericString(KnownMultiplierStringType):
@@ -1804,9 +1236,7 @@ class UTCTime(VisibleString):
         return super(UTCTime, self).encode(encoded, encoder)
 
     def decode(self, decoder):
-        decoded = super(UTCTime, self).decode(decoder)
-
-        return restricted_utc_time_to_datetime(decoded)
+        pass
 
 
 class GeneralizedTime(VisibleString):
@@ -1817,33 +1247,13 @@ class GeneralizedTime(VisibleString):
         return super(GeneralizedTime, self).encode(enceded, encoder)
 
     def decode(self, decoder):
-        decoded = super(GeneralizedTime, self).decode(decoder)
-
-        return restricted_generalized_time_to_datetime(decoded)
+        pass
 
 
 class Date(Type):
 
     def __init__(self, name):
-        super(Date, self).__init__(name, 'DATE')
-        immediate = Integer('immediate')
-        near_future = Integer('near_future')
-        near_past = Integer('near_past')
-        reminder = Integer('reminder')
-        immediate.set_restricted_to_range(2005, 2020, False)
-        near_future.set_restricted_to_range(2021, 2276, False)
-        near_past.set_restricted_to_range(1749, 2004, False)
-        reminder.set_restricted_to_range('MIN', 1748, False)
-        year = Choice('year',
-                      [immediate, near_future, near_past, reminder],
-                      None)
-        month = Integer('month')
-        day = Integer('day')
-        month.set_restricted_to_range(1, 12, False)
-        day.set_restricted_to_range(1, 31, False)
-        self._inner = Sequence('DATE-ENCODING',
-                               [year, month, day],
-                               None)
+        pass
 
     def encode(self, data, encoder):
         if 2005 <= data.year <= 2020:
@@ -1864,26 +1274,13 @@ class Date(Type):
         return self._inner.encode(data, encoder)
 
     def decode(self, decoder):
-        decoded = self._inner.decode(decoder)
-
-        return datetime.date(decoded['year'][1],
-                             decoded['month'],
-                             decoded['day'])
+        pass
 
 
 class TimeOfDay(Type):
 
     def __init__(self, name):
-        super(TimeOfDay, self).__init__(name, 'TIME-OF-DAY')
-        hours = Integer('hours')
-        minutes = Integer('minutes')
-        seconds = Integer('seconds')
-        hours.set_restricted_to_range(0, 24, False)
-        minutes.set_restricted_to_range(0, 59, False)
-        seconds.set_restricted_to_range(0, 60, False)
-        self._inner = Sequence('TIME-OF-DAY-ENCODING',
-                               [hours, minutes, seconds],
-                               None)
+        pass
 
     def encode(self, data, encoder):
         data = {
@@ -1895,11 +1292,7 @@ class TimeOfDay(Type):
         return self._inner.encode(data, encoder)
 
     def decode(self, decoder):
-        decoded = self._inner.decode(decoder)
-
-        return datetime.time(decoded['hours'],
-                             decoded['minutes'],
-                             decoded['seconds'])
+        pass
 
 
 class DateTime(Type):
@@ -1919,14 +1312,7 @@ class DateTime(Type):
         return self._inner.encode(data, encoder)
 
     def decode(self, decoder):
-        decoded = self._inner.decode(decoder)
-
-        return datetime.datetime(decoded['date'].year,
-                                 decoded['date'].month,
-                                 decoded['date'].day,
-                                 decoded['time'].hour,
-                                 decoded['time'].minute,
-                                 decoded['time'].second)
+        pass
 
 
 class OpenType(Type):
@@ -1940,10 +1326,7 @@ class OpenType(Type):
         encoder.append_bytes(data)
 
     def decode(self, decoder):
-        decoder.align()
-        length = decoder.read_length_determinant()
-
-        return decoder.read_bytes(length)
+        pass
 
 
 class Any(Type):
@@ -1973,7 +1356,7 @@ class Recursive(compiler.Recursive, Type):
         self._inner.encode(data, encoder)
 
     def decode(self, decoder):
-        return self._inner.decode(decoder)
+        pass
 
 
 class AdditionGroup(Sequence):
@@ -1994,13 +1377,7 @@ class CompiledType(compiler.CompiledType):
         return encoder.as_bytearray()
 
     def decode(self, data):
-        decoder = Decoder(bytearray(data))
-        try:
-            return self._type.decode(decoder)
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(self._type)
-            raise e
+        pass
 
 
 class Compiler(compiler.Compiler):

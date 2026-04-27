@@ -58,16 +58,7 @@ class KnownMultiplierStringType(per.KnownMultiplierStringType):
                  maximum=None,
                  has_extension_marker=None,
                  permitted_alphabet=None):
-        super(KnownMultiplierStringType, self).__init__(name,
-                                                        self.__class__.__name__)
-        self.set_size_range(minimum, maximum, has_extension_marker)
-
-        if permitted_alphabet is None:
-            permitted_alphabet = self.PERMITTED_ALPHABET
-
-        self.permitted_alphabet = permitted_alphabet
-        self.bits_per_character = integer_as_number_of_bits(
-            len(permitted_alphabet) - 1)
+        pass
 
     def encode(self, data, encoder):
         if self.has_extension_marker:
@@ -86,29 +77,7 @@ class KnownMultiplierStringType(per.KnownMultiplierStringType):
                 self.bits_per_character)
 
     def decode(self, decoder):
-        if self.has_extension_marker:
-            bit = decoder.read_bit()
-
-            if bit:
-                raise NotImplementedError(
-                    'String size extension is not yet implemented.')
-
-        if self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        else:
-            length = self.minimum
-
-            if self.minimum != self.maximum:
-                length += decoder.read_non_negative_binary_integer(self.number_of_bits)
-
-        data = bytearray()
-
-        for _ in range(length):
-            value = decoder.read_non_negative_binary_integer(self.bits_per_character)
-            value = self.permitted_alphabet.decode(value)
-            data += to_byte_array(value, self.bits_per_character)
-
-        return data.decode(self.ENCODING)
+        pass
 
 
 class ArrayType(per.ArrayType):
@@ -136,32 +105,7 @@ class ArrayType(per.ArrayType):
             self.element_type.encode(entry, encoder)
 
     def decode(self, decoder):
-        length = None
-
-        if self.has_extension_marker:
-            bit = decoder.read_bit()
-
-            if bit:
-                length = decoder.read_length_determinant()
-
-        if length is not None:
-            pass
-        elif self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        else:
-            length = self.minimum
-
-            if self.minimum != self.maximum:
-                length += decoder.read_non_negative_binary_integer(
-                    self.number_of_bits)
-
-        decoded = []
-
-        for _ in range(length):
-            decoded_element = self.element_type.decode(decoder)
-            decoded.append(decoded_element)
-
-        return decoded
+        pass
 
 
 class Integer(Type):
@@ -200,19 +144,10 @@ class Integer(Type):
                                                        self.number_of_bits)
 
     def decode(self, decoder):
-        if self.has_extension_marker:
-            if decoder.read_bit():
-                return decoder.read_unconstrained_whole_number()
-
-        if self.number_of_bits is None:
-            return decoder.read_unconstrained_whole_number()
-        else:
-            value = decoder.read_non_negative_binary_integer(self.number_of_bits)
-
-            return value + self.minimum
+        pass
 
     def __repr__(self):
-        return 'Integer({})'.format(self.name)
+        pass
 
 
 class BitString(per.BitString):
@@ -240,23 +175,7 @@ class BitString(per.BitString):
         encoder.append_bits(data, number_of_bits)
 
     def decode(self, decoder):
-        if self.has_extension_marker:
-            if decoder.read_bit():
-                raise NotImplementedError(
-                    'BIT STRING extension is not yet implemented.')
-
-        if self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        else:
-            number_of_bits = self.minimum
-
-            if self.minimum != self.maximum:
-                number_of_bits += decoder.read_non_negative_binary_integer(
-                    self.number_of_bits)
-
-        value = decoder.read_bits(number_of_bits)
-
-        return (value, number_of_bits)
+        pass
 
 
 class OctetString(per.OctetString):
@@ -282,24 +201,7 @@ class OctetString(per.OctetString):
         encoder.append_bytes(data)
 
     def decode(self, decoder):
-        if self.has_extension_marker:
-            bit = decoder.read_bit()
-
-            if bit:
-                length = decoder.read_length_determinant()
-
-                return decoder.read_bytes(length)
-
-        if self.number_of_bits is None:
-            return self.decode_unbound(decoder)
-        else:
-            length = self.minimum
-
-            if self.minimum != self.maximum:
-                length += decoder.read_non_negative_binary_integer(
-                    self.number_of_bits)
-
-        return decoder.read_bytes(length)
+        pass
 
 
 class SequenceOf(ArrayType):
@@ -340,7 +242,7 @@ class Choice(per.Choice):
         encoder.append_non_negative_binary_integer(index, self.root_number_of_bits)
 
     def decode_root_index(self, decoder):
-        return decoder.read_non_negative_binary_integer(self.root_number_of_bits)
+        pass
 
 
 class NumericString(KnownMultiplierStringType):
@@ -394,9 +296,7 @@ class UTCTime(VisibleString):
         return super(UTCTime, self).encode(encoded, encoder)
 
     def decode(self, decoder):
-        decoded = super(UTCTime, self).decode(decoder)
-
-        return restricted_utc_time_to_datetime(decoded)
+        pass
 
 
 class GeneralizedTime(VisibleString):
@@ -407,48 +307,19 @@ class GeneralizedTime(VisibleString):
         return super(GeneralizedTime, self).encode(enceded, encoder)
 
     def decode(self, decoder):
-        decoded = super(GeneralizedTime, self).decode(decoder)
-
-        return restricted_generalized_time_to_datetime(decoded)
+        pass
 
 
 class Date(per.Date):
 
     def __init__(self, name):
-        super(Date, self).__init__(name)
-        immediate = Integer('immediate')
-        near_future = Integer('near_future')
-        near_past = Integer('near_past')
-        reminder = Integer('reminder')
-        immediate.set_restricted_to_range(2005, 2020, False)
-        near_future.set_restricted_to_range(2021, 2276, False)
-        near_past.set_restricted_to_range(1749, 2004, False)
-        reminder.set_restricted_to_range('MIN', 1748, False)
-        year = Choice('year',
-                      [immediate, near_future, near_past, reminder],
-                      None)
-        month = Integer('month')
-        day = Integer('day')
-        month.set_restricted_to_range(1, 12, False)
-        day.set_restricted_to_range(1, 31, False)
-        self._inner = Sequence('DATE-ENCODING',
-                               [year, month, day],
-                               None)
+        pass
 
 
 class TimeOfDay(per.TimeOfDay):
 
     def __init__(self, name):
-        super(TimeOfDay, self).__init__(name)
-        hours = Integer('hours')
-        minutes = Integer('minutes')
-        seconds = Integer('seconds')
-        hours.set_restricted_to_range(0, 24, False)
-        minutes.set_restricted_to_range(0, 59, False)
-        seconds.set_restricted_to_range(0, 60, False)
-        self._inner = Sequence('TIME-OF-DAY-ENCODING',
-                               [hours, minutes, seconds],
-                               None)
+        pass
 
 
 class DateTime(per.DateTime):
@@ -471,10 +342,7 @@ class OpenType(Type):
         encoder.append_bytes(data)
 
     def decode(self, decoder):
-        decoder.align()
-        length = decoder.read_length_determinant()
-
-        return decoder.read_bytes(length)
+        pass
 
 
 class CompiledType(per.CompiledType):
@@ -491,13 +359,7 @@ class CompiledType(per.CompiledType):
         return encoder.as_bytearray()
 
     def decode(self, data):
-        decoder = Decoder(bytearray(data))
-        try:
-            return self._type.decode(decoder)
-        except ErrorWithLocation as e:
-            # Add member location
-            e.add_location(self._type)
-            raise e
+        pass
 
 
 class Compiler(per.Compiler):

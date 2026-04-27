@@ -328,33 +328,7 @@ def _generate_fuzzer_source(namespace,
                             header_name,
                             source_name,
                             fuzzer_source_name):
-    tests = []
-    calls = []
-
-    for module_name, module in sorted(compiled.modules.items()):
-        for type_name in sorted(module):
-            name = '{}_{}_{}'.format(namespace,
-                                     camel_to_snake_case(module_name),
-                                     camel_to_snake_case(type_name))
-
-            test = TEST_FMT.format(name=name)
-            tests.append(test)
-
-            call = '    test_{}(data_p, size);'.format(name)
-            calls.append(call)
-
-    source = FUZZER_SOURCE_FMT.format(version=__version__,
-                                      date=date,
-                                      header=header_name,
-                                      tests='\n'.join(tests),
-                                      llvm_body='\n'.join(calls))
-
-    makefile = FUZZER_MAKEFILE_FMT.format(version=__version__,
-                                          date=date,
-                                          source=source_name,
-                                          fuzzer_source=fuzzer_source_name)
-
-    return source, makefile
+    pass
 
 
 def generate(compiled,
@@ -381,40 +355,4 @@ def generate(compiled,
     strings.
 
     """
-
-    date = time.ctime()
-    namespace = camel_to_snake_case(namespace)
-    include_guard = '{}_H'.format(namespace.upper())
-
-    if codec == 'oer':
-        structs, declarations, helpers, definitions = oer.generate(
-            compiled,
-            namespace)
-    elif codec == 'uper':
-        structs, declarations, helpers, definitions = uper.generate(
-            compiled,
-            namespace)
-    else:
-        raise Exception()
-
-    header = HEADER_FMT.format(version=__version__,
-                               date=date,
-                               include_guard=include_guard,
-                               structs=structs,
-                               declarations=declarations)
-
-    source = SOURCE_FMT.format(version=__version__,
-                               date=date,
-                               header=header_name,
-                               helpers=helpers,
-                               definitions=definitions)
-
-    fuzzer_source, fuzzer_makefile = _generate_fuzzer_source(
-        namespace,
-        compiled,
-        date,
-        header_name,
-        source_name,
-        fuzzer_source_name)
-
-    return header, source, fuzzer_source, fuzzer_makefile
+    pass
